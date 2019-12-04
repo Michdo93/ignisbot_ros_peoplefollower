@@ -124,7 +124,7 @@ class IgnisPoepleTracker(object):
         self.device = torch.device(self._device_to_use)
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         image = PIL.Image.fromarray(image)
-        image = transforms.functional.to_tensor(image).to(device)
+        image = transforms.functional.to_tensor(image).to(self.device)
         image.sub_(mean[:, None, None]).div_(std[:, None, None])
         return image[None, ...]
     
