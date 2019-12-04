@@ -29,7 +29,7 @@ class IgnisPoepleTracker(object):
         csi_camera: If true we conside camera images come from CSI, otherwise its a USB camera. Assuming 
         a Jetson Card is used.
         """
-
+        rospy.loginfo("Starting IgnisPeopleTracker...")
         self._device_to_use = device_to_use
 
         follow_people_configfiles_path = rospkg.RosPack().get_path('ignisbot_people_follower_pkg')+"/trt_config_files"
@@ -104,9 +104,13 @@ class IgnisPoepleTracker(object):
             from jetcam.usb_camera import USBCamera
             self.camera = USBCamera(width=WIDTH, height=HEIGHT, capture_fps=30)
 
+        rospy.loginfo("Starting IgnisPeopleTracker...DONE")
+
         
     def __del__(self):
+        print("Terminating, deleting objects...")
         self.camera.unobserve_all()
+        print("Terminating, deleting objects...Cleanup finished")
 
     def preprocess(self, image):
         self.device = torch.device(self._device_to_use)
@@ -126,9 +130,11 @@ class IgnisPoepleTracker(object):
         image_w.value = bgr8_to_jpeg(image[:, ::-1, :])
     
     def start_peopletracker(self):
+        rospy.loginfo("Starting Loop...")
         self.camera.running = True
         self.camera.observe(self.execute, names='value')
         rospy.spin()
+        rospy.loginfo("Terminating Loop...")
 
 
 if __name__ == "__main__":
