@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import os
 
 # ROS imports
@@ -31,51 +31,59 @@ class IgnisPoepleTracker(object):
         """
         rospy.loginfo("Starting IgnisPeopleTracker...")
         self._device_to_use = device_to_use
-
+        
+        rospy.loginfo("Getting Path to package...")
         follow_people_configfiles_path = rospkg.RosPack().get_path('ignisbot_people_follower_pkg')+"/trt_config_files"
 
 
-        # We get the human pose json file that described the human pose
+        rospy.loginfo("We get the human pose json file that described the human pose") 
         humanPose_file_path = os.path.join(follow_people_configfiles_path, 'human_pose.json')
 
+        rospy.loginfo("Opening json file")
         with open(humanPose_file_path, 'r') as f:
             human_pose = json.load(f)
 
+        rospy.loginfo("Creating topology")
         topology = trt_pose.coco.coco_category_to_topology(human_pose)
 
-        # Load the model
+        rospy.loginfo("# Load the model")
         num_parts = len(human_pose['keypoints'])
         num_links = len(human_pose['skeleton'])
 
+        rospy.loginfo("Creating Model")
         model = trt_pose.models.resnet18_baseline_att(num_parts, 2 * num_links).cuda().eval()
 
-        # Load the weights from the eight files predownloaded to this package
-        # In this case we are using the resnet18 at 224x224 resolution
-
+        rospy.loginfo("Load the weights from the eight files predownloaded to this package")        
         MODEL_WEIGHTS = 'resnet18_baseline_att_224x224_A_epoch_249.pth'
         model_weights_path = os.path.join(follow_people_configfiles_path, MODEL_WEIGHTS)
 
+        rospy.loginfo("Load state dict")   
         model.load_state_dict(torch.load(model_weights_path))
 
         WIDTH = 224
         HEIGHT = 224
 
+        rospy.loginfo("Creating empty data")
         data = torch.zeros((1, 3, HEIGHT, WIDTH)).cuda()
 
-        # Use tortchtrt to go from Torch to TensorRT to generate an optimised model
+        
+        rospy.loginfo("Use tortchtrt to go from Torch to TensorRT to generate an optimised model")
         model_trt = torch2trt.torch2trt(model, [data], fp16_mode=True, max_workspace_size=1<<25)
 
-        # We save that optimised model so that we dont have to do it everytime
+        rospy.loginfo("We save that optimised model so that we dont have to do it everytime")
         OPTIMIZED_MODEL = 'resnet18_baseline_att_224x224_A_epoch_249_trt.pth'
         optimized_model_weights_path = os.path.join(follow_people_configfiles_path, OPTIMIZED_MODEL)
 
+        rospy.loginfo("Saving new optimodel")
         torch.save(model_trt.state_dict(), optimized_model_weights_path)
 
-        # We now load the saved model using Torchtrt
+        
+        rospy.loginfo("We now load the saved model using Torchtrt")
         model_trt = TRTModule()
         model_trt.load_state_dict(torch.load(optimized_model_weights_path))
 
-        # We benchmarkthe model
+        
+        rospy.loginfo("We benchmark the model")
         if do_benchmark:            
 
             t0 = time.time()
@@ -87,16 +95,16 @@ class IgnisPoepleTracker(object):
 
             print(50.0 / (t1 - t0))
         
-        # Define the Image processing variables
+        rospy.loginfo("Define the Image processing variables")
         mean = torch.Tensor([0.485, 0.456, 0.406]).cuda()
         std = torch.Tensor([0.229, 0.224, 0.225]).cuda()
         self.device = torch.device(self._device_to_use)
 
-        # Clases to parse the obect of the NeuralNetwork and draw n the image
+        rospy.loginfo("Clases to parse the obect of the NeuralNetwork and draw n the image")
         parse_objects = ParseObjects(topology)
         draw_objects = DrawObjects(topology)
 
-        # Start setup camera
+        rospy.loginfo("Start setup camera")
         if csi_camera:
             from jetcam.csi_camera import CSICamera
             self.camera = CSICamera(width=WIDTH, height=HEIGHT, capture_fps=30)
@@ -140,3 +148,4 @@ class IgnisPoepleTracker(object):
 if __name__ == "__main__":
     rospy.init_node("peopletracker_test_note", log_level=rospy.DEBUG)
     pt_object = IgnisPoepleTracker()
+    pt_object.start_peopletracker()
