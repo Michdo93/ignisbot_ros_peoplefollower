@@ -39,12 +39,20 @@ class IgnisPoepleTracker(object):
         csi_camera: If true we conside camera images come from CSI, otherwise its a USB camera. Assuming 
         a Jetson Card is used.
         """
+
         rospy.loginfo("Starting IgnisPeopleTracker...")
+
+        # Variable to avoud publisher errors when closing script.
+        self.is_shuting_down = False
+
         self._device_to_use = device_to_use
         self._plot_images = plot_images
 
         rospy.loginfo("Starting PeopleTRacker ROS publisher")
         self.peopletrack_pub = rospy.Publisher('/ignis_peopletracker_ros/detected_poses_keypoints', PersonDetection, queue_size=1)
+
+        rospy.loginfo("Starting Global PeopleDetection ROS publisher, represents mean in x and Y of all detections")
+        self.global_detection_pub = rospy.Publisher('/ignis_peopletracker_ros/global_detection', BodypartDetection, queue_size=1)
 
         # Setup Shutdown hooks
         #rospy.on_shutdown(self.shutdown_hook)
@@ -140,6 +148,7 @@ class IgnisPoepleTracker(object):
 
     
     def shutdown_hook(self):
+        self.is_shuting_down = True
         print ("Shutdown time! HOOK ACTIVATED")
         print("Terminating, deleting objects...")
         self.camera.unobserve_all()        
@@ -201,6 +210,14 @@ class IgnisPoepleTracker(object):
         peopletrack_msgs.num_people_detected = count
 
         K = topology.shape[0]
+
+        # Start globa_x and y
+        # This represents the mean of all the detections to simplify a person detection to a point
+        global_detections_num = 0
+        global_x = 0
+        global_y = 0
+        global_bodypart = BodypartDetection()
+
         for i in range(count):
             peopletrack_msgs.person_ID = i
 
@@ -227,6 +244,10 @@ class IgnisPoepleTracker(object):
                                                                     x,
                                                                     y)
 
+                    global_x += x
+                    global_y += y
+                    global_detections_num += 1
+
             # TODO: Do something usefull with this
             """
             for k in range(K):
@@ -239,8 +260,15 @@ class IgnisPoepleTracker(object):
                     y0 = round(float(peak0[0]) * height)
                     x1 = round(float(peak1[1]) * width)
                     y1 = round(float(peak1[0]) * height)
-            """        
-            self.peopletrack_pub.publish(peopletrack_msgs)
+            """
+            if not self.is_shuting_down:     
+                self.peopletrack_pub.publish(peopletrack_msgs)
+        
+        global_bodypart.x = round(float(global_x) / global_detections_num)
+        global_bodypart.y = round(float(global_y) / global_detections_num)
+
+        if not self.is_shuting_down:
+            self.global_detection_pub.publish(global_bodypart)
         
     def update_peopletrack_msgs(self, peopletrack_msgs, body_part_name, x, y):
         
