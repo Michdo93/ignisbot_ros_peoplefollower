@@ -68,19 +68,19 @@ class IgnisPoepleTracker(object):
 
         
         rospy.loginfo("Use tortchtrt to go from Torch to TensorRT to generate an optimised model")
-        model_trt = torch2trt.torch2trt(model, [data], fp16_mode=True, max_workspace_size=1<<25)
+        self.model_trt = torch2trt.torch2trt(model, [data], fp16_mode=True, max_workspace_size=1<<25)
 
         rospy.loginfo("We save that optimised model so that we dont have to do it everytime")
         OPTIMIZED_MODEL = 'resnet18_baseline_att_224x224_A_epoch_249_trt.pth'
         optimized_model_weights_path = os.path.join(follow_people_configfiles_path, OPTIMIZED_MODEL)
 
         rospy.loginfo("Saving new optimodel")
-        torch.save(model_trt.state_dict(), optimized_model_weights_path)
+        torch.save(self.model_trt.state_dict(), optimized_model_weights_path)
 
         
         rospy.loginfo("We now load the saved model using Torchtrt")
-        model_trt = TRTModule()
-        model_trt.load_state_dict(torch.load(optimized_model_weights_path))
+        self.model_trt = TRTModule()
+        self.model_trt.load_state_dict(torch.load(optimized_model_weights_path))
 
         
         rospy.loginfo("We benchmark the model")
@@ -89,7 +89,7 @@ class IgnisPoepleTracker(object):
             t0 = time.time()
             torch.cuda.current_stream().synchronize()
             for i in range(50):
-                y = model_trt(data)
+                y = self.model_trt(data)
             torch.cuda.current_stream().synchronize()
             t1 = time.time()
 
@@ -101,8 +101,8 @@ class IgnisPoepleTracker(object):
         self.device = torch.device(self._device_to_use)
 
         rospy.loginfo("Clases to parse the obect of the NeuralNetwork and draw n the image")
-        parse_objects = ParseObjects(topology)
-        draw_objects = DrawObjects(topology)
+        self.parse_objects = ParseObjects(topology)
+        self.draw_objects = DrawObjects(topology)
 
         rospy.loginfo("Start setup camera")
         if csi_camera:
@@ -131,10 +131,10 @@ class IgnisPoepleTracker(object):
     def execute(self, change):
         image = change['new']
         data = self.preprocess(image)
-        cmap, paf = model_trt(data)
+        cmap, paf = self.model_trt(data)
         cmap, paf = cmap.detach().cpu(), paf.detach().cpu()
-        counts, objects, peaks = parse_objects(cmap, paf)#, cmap_threshold=0.15, link_threshold=0.15)
-        draw_objects(image, counts, objects, peaks)
+        counts, objects, peaks = self.parse_objects(cmap, paf)#, cmap_threshold=0.15, link_threshold=0.15)
+        self.draw_objects(image, counts, objects, peaks)
         image_w.value = bgr8_to_jpeg(image[:, ::-1, :])
     
     def start_peopletracker(self):
