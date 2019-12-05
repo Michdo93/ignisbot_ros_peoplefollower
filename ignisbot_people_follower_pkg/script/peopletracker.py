@@ -21,6 +21,9 @@ from trt_pose.draw_objects import DrawObjects
 from trt_pose.parse_objects import ParseObjects
 from jetcam.utils import bgr8_to_jpeg
 
+# Image show
+import matplotlib.pyplot as plt
+
 class IgnisPoepleTracker(object):
 
     def __init__(self, do_benchmark=True, device_to_use="cuda", csi_camera=True):
@@ -135,7 +138,14 @@ class IgnisPoepleTracker(object):
         cmap, paf = cmap.detach().cpu(), paf.detach().cpu()
         counts, objects, peaks = self.parse_objects(cmap, paf)#, cmap_threshold=0.15, link_threshold=0.15)
         self.draw_objects(image, counts, objects, peaks)
-        image_w.value = bgr8_to_jpeg(image[:, ::-1, :])
+        print(type(image))
+        print(dir(image))
+
+        # Draw New Image
+        plt.figure()
+        plt.imshow(image) 
+        plt.show()
+        #image_w.value = bgr8_to_jpeg(image[:, ::-1, :])
     
     def start_peopletracker(self):
         rospy.loginfo("Starting Loop...")
