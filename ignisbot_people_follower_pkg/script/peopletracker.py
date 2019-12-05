@@ -58,7 +58,7 @@ class IgnisPoepleTracker(object):
             self.human_pose = json.load(f)
 
         rospy.loginfo("Creating topology")
-        self.topology = trt_pose.coco.coco_category_to_topology(human_pose)
+        self.topology = trt_pose.coco.coco_category_to_topology(self.human_pose)
         rospy.logdebug("Topology====>"+str(self.topology))
 
         rospy.loginfo("# Load the model")
