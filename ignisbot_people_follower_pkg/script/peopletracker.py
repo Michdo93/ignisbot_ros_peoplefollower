@@ -207,8 +207,8 @@ class IgnisPoepleTracker(object):
             color = (0, 255, 0)
             obj = objects[0][i]
             C = obj.shape[0]
-            rospy.loginfo("Object Shape==>"+str(C))
-            rospy.loginfo("Object ==>"+str(obj))
+            #rospy.loginfo("Object Shape==>"+str(C))
+            #rospy.loginfo("Object ==>"+str(obj))
             for j in range(C):
                 
                 # j is the index of the object in humanpose keypoints
