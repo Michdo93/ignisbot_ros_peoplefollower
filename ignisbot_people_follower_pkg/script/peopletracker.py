@@ -22,7 +22,7 @@ from trt_pose.parse_objects import ParseObjects
 from jetcam.utils import bgr8_to_jpeg
 
 # Image show
-import matplotlib.pyplot as plt
+import cv2
 
 class IgnisPoepleTracker(object):
 
@@ -121,6 +121,7 @@ class IgnisPoepleTracker(object):
     def __del__(self):
         print("Terminating, deleting objects...")
         self.camera.unobserve_all()
+        cv2.destroyAllWindows()
         print("Terminating, deleting objects...Cleanup finished")
 
     def preprocess(self, image):
@@ -138,13 +139,12 @@ class IgnisPoepleTracker(object):
         cmap, paf = cmap.detach().cpu(), paf.detach().cpu()
         counts, objects, peaks = self.parse_objects(cmap, paf)#, cmap_threshold=0.15, link_threshold=0.15)
         self.draw_objects(image, counts, objects, peaks)
-        print(type(image))
-        print(dir(image))
-
         # Draw New Image
-        plt.figure()
-        plt.imshow(image) 
-        plt.show()
+        #plt.figure()
+        #plt.imshow(image) 
+        #plt.show()
+        cv2.imshow("PeopleTracking", image)
+        cv2.waitKey(1)
         #image_w.value = bgr8_to_jpeg(image[:, ::-1, :])
     
     def start_peopletracker(self):
