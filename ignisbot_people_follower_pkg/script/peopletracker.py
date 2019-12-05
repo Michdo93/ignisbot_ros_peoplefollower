@@ -241,59 +241,59 @@ class IgnisPoepleTracker(object):
             """        
             self.peopletrack_pub.publish(peopletrack_msgs)
         
-        def update_peopletrack_msgs(self, peopletrack_msgs, body_part_name, x, y):
-            
-            body_part_msg = BodypartDetection()
-            body_part_msg.x = x
-            body_part_msg.y = y
-            # If we have the data the confidence is 100%
-            body_part_msg.confidence = 1.0
-            
-            # Arms
-            if body_part_name == "right_shoulder":
-                peopletrack_msgs.right_shoulder = body_part_msg
-            if body_part_name == "right_elbow":
-                peopletrack_msgs.right_elbow = body_part_msg
-            if body_part_name == "right_wrist":
-                peopletrack_msgs.right_wrist = body_part_msg
-            if body_part_name == "left_shoulder":
-                peopletrack_msgs.left_shoulder = body_part_msg            
-            if body_part_name == "left_elbow":
-                peopletrack_msgs.left_elbow = body_part_msg            
-            if body_part_name == "left_wrist":
-                peopletrack_msgs.left_wrist = body_part_msg
+    def update_peopletrack_msgs(self, peopletrack_msgs, body_part_name, x, y):
+        
+        body_part_msg = BodypartDetection()
+        body_part_msg.x = x
+        body_part_msg.y = y
+        # If we have the data the confidence is 100%
+        body_part_msg.confidence = 1.0
+        
+        # Arms
+        if body_part_name == "right_shoulder":
+            peopletrack_msgs.right_shoulder = body_part_msg
+        if body_part_name == "right_elbow":
+            peopletrack_msgs.right_elbow = body_part_msg
+        if body_part_name == "right_wrist":
+            peopletrack_msgs.right_wrist = body_part_msg
+        if body_part_name == "left_shoulder":
+            peopletrack_msgs.left_shoulder = body_part_msg            
+        if body_part_name == "left_elbow":
+            peopletrack_msgs.left_elbow = body_part_msg            
+        if body_part_name == "left_wrist":
+            peopletrack_msgs.left_wrist = body_part_msg
 
-            # Legs
-            if body_part_name == "right_hip":
-                peopletrack_msgs.right_hip = body_part_msg
-            if body_part_name == "right_knee":
-                peopletrack_msgs.right_knee = body_part_msg
-            if body_part_name == "right_ankle":
-                peopletrack_msgs.right_ankle = body_part_msg
-            if body_part_name == "left_hip":
-                peopletrack_msgs.left_hip = body_part_msg            
-            if body_part_name == "left_knee":
-                peopletrack_msgs.left_knee = body_part_msg            
-            if body_part_name == "left_ankle":
-                peopletrack_msgs.left_ankle = body_part_msg
+        # Legs
+        if body_part_name == "right_hip":
+            peopletrack_msgs.right_hip = body_part_msg
+        if body_part_name == "right_knee":
+            peopletrack_msgs.right_knee = body_part_msg
+        if body_part_name == "right_ankle":
+            peopletrack_msgs.right_ankle = body_part_msg
+        if body_part_name == "left_hip":
+            peopletrack_msgs.left_hip = body_part_msg            
+        if body_part_name == "left_knee":
+            peopletrack_msgs.left_knee = body_part_msg            
+        if body_part_name == "left_ankle":
+            peopletrack_msgs.left_ankle = body_part_msg
 
-            # Face
-            if body_part_name == "nose":
-                peopletrack_msgs.nose = body_part_msg
-            if body_part_name == "neck":
-                peopletrack_msgs.neck = body_part_msg
-            if body_part_name == "right_eye":
-                peopletrack_msgs.right_eye = body_part_msg
-            if body_part_name == "left_eye":
-                peopletrack_msgs.left_eye = body_part_msg
-            if body_part_name == "right_ear":
-                peopletrack_msgs.right_ear = body_part_msg
-            if body_part_name == "left_ear":
-                peopletrack_msgs.left_ear = body_part_msg
-            
+        # Face
+        if body_part_name == "nose":
+            peopletrack_msgs.nose = body_part_msg
+        if body_part_name == "neck":
+            peopletrack_msgs.neck = body_part_msg
+        if body_part_name == "right_eye":
+            peopletrack_msgs.right_eye = body_part_msg
+        if body_part_name == "left_eye":
+            peopletrack_msgs.left_eye = body_part_msg
+        if body_part_name == "right_ear":
+            peopletrack_msgs.right_ear = body_part_msg
+        if body_part_name == "left_ear":
+            peopletrack_msgs.left_ear = body_part_msg
+        
 
 
-            return peopletrack_msgs
+        return peopletrack_msgs
 
 
 if __name__ == "__main__":
