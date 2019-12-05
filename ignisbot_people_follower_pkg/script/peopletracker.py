@@ -166,8 +166,8 @@ class IgnisPoepleTracker(object):
                                         normalized_peaks=peaks,
                                         human_pose=self.human_pose)
 
-        if self.input_value == "Q":
-            sys.exit(0)
+        #if self.input_value == "Q":
+        #    sys.exit(0)
     
     def start_peopletracker(self):
         rospy.loginfo("Starting Loop...")
