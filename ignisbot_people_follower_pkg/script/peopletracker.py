@@ -120,8 +120,7 @@ class IgnisPoepleTracker(object):
         
     def __del__(self):
         print("Terminating, deleting objects...")
-        self.camera.unobserve_all()
-        cv2.destroyAllWindows()
+        self.camera.unobserve_all()        
         print("Terminating, deleting objects...Cleanup finished")
 
     def preprocess(self, image):
@@ -151,7 +150,11 @@ class IgnisPoepleTracker(object):
         rospy.loginfo("Starting Loop...")
         self.camera.running = True
         self.camera.observe(self.execute, names='value')
-        rospy.spin()
+        try:
+            rospy.spin()
+        except KeyboardInterrupt:
+            rospy.loginfo("Shutting down")
+        cv2.destroyAllWindows()
         rospy.loginfo("Terminating Loop...")
 
 
