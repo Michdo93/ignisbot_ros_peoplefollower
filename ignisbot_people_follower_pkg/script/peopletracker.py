@@ -156,29 +156,22 @@ class IgnisPoepleTracker(object):
     
     def execute(self, change):
 
-        #self.input_value = input("Press to get next batch if info...Q to quit==>")
-
         image = change['new']
         data = self.preprocess(image)
         cmap, paf = self.model_trt(data)
         cmap, paf = cmap.detach().cpu(), paf.detach().cpu()
         counts, objects, peaks = self.parse_objects(cmap, paf)#, cmap_threshold=0.15, link_threshold=0.15)
-        #rospy.logdebug("counts Detected==>"+str(counts))
-        #rospy.logdebug("Objects Detected==>"+str(objects))
-        #rospy.logdebug("peaks Detected==>"+str(peaks))
-        self.draw_objects(image, counts, objects, peaks)
         # Draw New Image
         if self._plot_images:
+            self.draw_objects(image, counts, objects, peaks)
             cv2.imshow("PeopleTracking", image)
             cv2.waitKey(1)
-        #image_w.value = bgr8_to_jpeg(image[:, ::-1, :])
+        
         self.publish_skeleton_markers(object_counts=counts,
                                         objects=objects,
                                         normalized_peaks=peaks,
                                         human_pose=self.human_pose)
 
-        #if self.input_value == "Q":
-        #    sys.exit(0)
     
     def start_peopletracker(self):
         rospy.loginfo("Starting Loop...")
@@ -303,6 +296,9 @@ class IgnisPoepleTracker(object):
 
 
 if __name__ == "__main__":
-    rospy.init_node("peopletracker_test_note", log_level=rospy.DEBUG)
-    pt_object = IgnisPoepleTracker(plot_images=True)
+    rospy.init_node("peopletracker_test_note", log_level=rospy.INFO)
+    pt_object = IgnisPoepleTracker(plot_images=False)
     pt_object.start_peopletracker()
+    print("Exiting script...")
+    sys.exit(0)
+    print("Exiting script...Done")
