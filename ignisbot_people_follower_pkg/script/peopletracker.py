@@ -45,6 +45,9 @@ class IgnisPoepleTracker(object):
 
         rospy.loginfo("Starting PeopleTRacker ROS publisher")
         self.peopletrack_pub = rospy.Publisher('/ignis_peopletracker_ros/detected_poses_keypoints', PersonDetection, queue_size=1)
+
+        # Setup Shutdown hooks
+        rospy.on_shutdown(self.shutdown_hook)
         
         rospy.loginfo("Getting Path to package...")
         follow_people_configfiles_path = rospkg.RosPack().get_path('ignisbot_people_follower_pkg')+"/trt_config_files"
@@ -135,6 +138,14 @@ class IgnisPoepleTracker(object):
         self.camera.unobserve_all()        
         print("Terminating, deleting objects...Cleanup finished")
 
+    
+    def shutdown_hook(self):
+        print ("Shutdown time! HOOK ACTIVATED")
+        sys.exit(0)
+        if self._plot_images:
+            cv2.destroyAllWindows()
+        print ("Shutdown time! HOOK ACTIVATED...DONE")
+
     def preprocess(self, image):
         self.device = torch.device(self._device_to_use)
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
@@ -173,13 +184,7 @@ class IgnisPoepleTracker(object):
         rospy.loginfo("Starting Loop...")
         self.camera.running = True
         self.camera.observe(self.execute, names='value')
-        try:
-            rospy.spin()
-        except KeyboardInterrupt:
-            rospy.loginfo("Shutting down")
-            sys.exit(0)
-        if self._plot_images:
-            cv2.destroyAllWindows()
+        rospy.spin()        
         rospy.loginfo("Terminating Loop...")
 
     
