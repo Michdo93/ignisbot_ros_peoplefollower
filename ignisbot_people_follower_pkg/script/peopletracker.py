@@ -255,8 +255,6 @@ class IgnisPoepleTracker(object):
             global_bodypart.x = round(float(global_x) / global_detections_num)
             global_bodypart.y = round(float(global_y) / global_detections_num)
 
-            rospy.loginfo(str(global_bodypart))
-
         self.global_detection_pub.publish(global_bodypart)
         
         
