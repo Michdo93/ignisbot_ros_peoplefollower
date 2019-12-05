@@ -25,6 +25,9 @@ from jetcam.utils import bgr8_to_jpeg
 # Image show
 import cv2
 
+import numpy
+numpy.set_printoptions(threshold=sys.maxsize)
+
 class IgnisPoepleTracker(object):
 
     def __init__(self, do_benchmark=True, device_to_use="cuda", csi_camera=True, plot_images=False):
