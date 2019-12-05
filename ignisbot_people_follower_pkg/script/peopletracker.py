@@ -177,6 +177,7 @@ class IgnisPoepleTracker(object):
             rospy.spin()
         except KeyboardInterrupt:
             rospy.loginfo("Shutting down")
+            sys.exit(0)
         if self._plot_images:
             cv2.destroyAllWindows()
         rospy.loginfo("Terminating Loop...")
