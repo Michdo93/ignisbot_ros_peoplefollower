@@ -47,7 +47,7 @@ class IgnisPoepleTracker(object):
         self.peopletrack_pub = rospy.Publisher('/ignis_peopletracker_ros/detected_poses_keypoints', PersonDetection, queue_size=1)
 
         # Setup Shutdown hooks
-        rospy.on_shutdown(self.shutdown_hook)
+        #rospy.on_shutdown(self.shutdown_hook)
         
         rospy.loginfo("Getting Path to package...")
         follow_people_configfiles_path = rospkg.RosPack().get_path('ignisbot_people_follower_pkg')+"/trt_config_files"
@@ -134,7 +134,7 @@ class IgnisPoepleTracker(object):
 
         
     def __del__(self):
-        pass
+        self.shutdown_hook
 
     
     def shutdown_hook(self):
@@ -300,5 +300,3 @@ if __name__ == "__main__":
     pt_object = IgnisPoepleTracker(plot_images=False)
     pt_object.start_peopletracker()
     print("Exiting script...")
-    sys.exit(0)
-    print("Exiting script...Done")
