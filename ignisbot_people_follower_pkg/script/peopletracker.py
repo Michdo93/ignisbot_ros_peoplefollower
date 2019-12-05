@@ -132,6 +132,8 @@ class IgnisPoepleTracker(object):
 
         rospy.loginfo("Starting IgnisPeopleTracker...DONE")
 
+    def get_width_height(self):
+        return self.WIDTH, self.HEIGHT
         
     def __del__(self):
         self.shutdown_hook
