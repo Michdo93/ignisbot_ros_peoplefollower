@@ -28,6 +28,9 @@ import cv2
 import numpy
 numpy.set_printoptions(threshold=sys.maxsize)
 
+# OpenPose objects
+from openpose_ros_msgs.msg import PersonDetection, BodypartDetection
+
 class IgnisPoepleTracker(object):
 
     def __init__(self, do_benchmark=True, device_to_use="cuda", csi_camera=True, plot_images=False):
@@ -39,6 +42,12 @@ class IgnisPoepleTracker(object):
         rospy.loginfo("Starting IgnisPeopleTracker...")
         self._device_to_use = device_to_use
         self._plot_images = plot_images
+
+        rospy.loginfo("Starting PeopleTRacker ROS publisher")
+        self.peopletrack_pub = rospy.Publisher('/ignis_peopletracker_ros/detected_poses_keypoints', PersonDetection, queue_size=1)
+
+        # Setup Shutdown hooks
+        #rospy.on_shutdown(self.shutdown_hook)
         
         rospy.loginfo("Getting Path to package...")
         follow_people_configfiles_path = rospkg.RosPack().get_path('ignisbot_people_follower_pkg')+"/trt_config_files"
@@ -49,15 +58,15 @@ class IgnisPoepleTracker(object):
 
         rospy.loginfo("Opening json file")
         with open(humanPose_file_path, 'r') as f:
-            human_pose = json.load(f)
+            self.human_pose = json.load(f)
 
         rospy.loginfo("Creating topology")
-        topology = trt_pose.coco.coco_category_to_topology(human_pose)
-        rospy.logdebug("Topology====>"+str(topology))
+        self.topology = trt_pose.coco.coco_category_to_topology(self.human_pose)
+        rospy.logdebug("Topology====>"+str(self.topology))
 
         rospy.loginfo("# Load the model")
-        num_parts = len(human_pose['keypoints'])
-        num_links = len(human_pose['skeleton'])
+        num_parts = len(self.human_pose['keypoints'])
+        num_links = len(self.human_pose['skeleton'])
 
         rospy.loginfo("Creating Model")
         model = trt_pose.models.resnet18_baseline_att(num_parts, 2 * num_links).cuda().eval()
@@ -69,11 +78,11 @@ class IgnisPoepleTracker(object):
         rospy.loginfo("Load state dict")   
         model.load_state_dict(torch.load(model_weights_path))
 
-        WIDTH = 224
-        HEIGHT = 224
+        self.WIDTH = 224
+        self.HEIGHT = 224
 
         rospy.loginfo("Creating empty data")
-        data = torch.zeros((1, 3, HEIGHT, WIDTH)).cuda()
+        data = torch.zeros((1, 3, self.HEIGHT, self.WIDTH)).cuda()
 
         
         rospy.loginfo("Use tortchtrt to go from Torch to TensorRT to generate an optimised model")
@@ -110,24 +119,32 @@ class IgnisPoepleTracker(object):
         self.device = torch.device(self._device_to_use)
 
         rospy.loginfo("Clases to parse the obect of the NeuralNetwork and draw n the image")
-        self.parse_objects = ParseObjects(topology)
-        self.draw_objects = DrawObjects(topology)
+        self.parse_objects = ParseObjects(self.topology)
+        self.draw_objects = DrawObjects(self.topology)
 
         rospy.loginfo("Start setup camera")
         if csi_camera:
             from jetcam.csi_camera import CSICamera
-            self.camera = CSICamera(width=WIDTH, height=HEIGHT, capture_fps=30)
+            self.camera = CSICamera(width=self.WIDTH, height=self.HEIGHT, capture_fps=30)
         else:
             from jetcam.usb_camera import USBCamera
-            self.camera = USBCamera(width=WIDTH, height=HEIGHT, capture_fps=30)
+            self.camera = USBCamera(width=self.WIDTH, height=self.HEIGHT, capture_fps=30)
 
         rospy.loginfo("Starting IgnisPeopleTracker...DONE")
 
         
     def __del__(self):
+        self.shutdown_hook
+
+    
+    def shutdown_hook(self):
+        print ("Shutdown time! HOOK ACTIVATED")
         print("Terminating, deleting objects...")
         self.camera.unobserve_all()        
         print("Terminating, deleting objects...Cleanup finished")
+        if self._plot_images:
+            cv2.destroyAllWindows()
+        print ("Shutdown time! HOOK ACTIVATED...DONE")
 
     def preprocess(self, image):
         self.device = torch.device(self._device_to_use)
@@ -139,40 +156,147 @@ class IgnisPoepleTracker(object):
     
     def execute(self, change):
 
-        self.input_value = input("Press to get next batch if info...Q to quit==>")
-
         image = change['new']
         data = self.preprocess(image)
         cmap, paf = self.model_trt(data)
         cmap, paf = cmap.detach().cpu(), paf.detach().cpu()
         counts, objects, peaks = self.parse_objects(cmap, paf)#, cmap_threshold=0.15, link_threshold=0.15)
-        rospy.logdebug("counts Detected==>"+str(counts))
-        rospy.logdebug("Objects Detected==>"+str(objects))
-        rospy.logdebug("peaks Detected==>"+str(peaks))
-        self.draw_objects(image, counts, objects, peaks)
         # Draw New Image
         if self._plot_images:
+            self.draw_objects(image, counts, objects, peaks)
             cv2.imshow("PeopleTracking", image)
             cv2.waitKey(1)
-        #image_w.value = bgr8_to_jpeg(image[:, ::-1, :])
+        
+        self.publish_skeleton_markers(object_counts=counts,
+                                        objects=objects,
+                                        normalized_peaks=peaks,
+                                        human_pose=self.human_pose)
 
-        if self.input_value == "Q":
-            sys.exit(0)
     
     def start_peopletracker(self):
         rospy.loginfo("Starting Loop...")
         self.camera.running = True
         self.camera.observe(self.execute, names='value')
-        try:
-            rospy.spin()
-        except KeyboardInterrupt:
-            rospy.loginfo("Shutting down")
-        if self._plot_images:
-            cv2.destroyAllWindows()
+        rospy.spin()     
         rospy.loginfo("Terminating Loop...")
+
+    
+    def publish_skeleton_markers(self, object_counts, objects, normalized_peaks, human_pose):
+
+        # We start the PersonDetection object message
+        peopletrack_msgs = PersonDetection()
+        
+
+        keypoints = human_pose['keypoints']
+        skeleton = human_pose['skeleton']
+
+        topology = self.topology
+        height = self.HEIGHT
+        width = self.WIDTH
+        
+        K = topology.shape[0]
+        count = int(object_counts[0])
+        peopletrack_msgs.num_people_detected = count
+
+        K = topology.shape[0]
+        for i in range(count):
+            peopletrack_msgs.person_ID = i
+
+            # TODO: Get correct order of joints and body parts
+            color = (0, 255, 0)
+            obj = objects[0][i]
+            C = obj.shape[0]
+            #rospy.loginfo("Object Shape==>"+str(C))
+            #rospy.loginfo("Object ==>"+str(obj))
+            for j in range(C):
+                
+                # j is the index of the object in humanpose keypoints
+                body_part_name = keypoints[j]
+                k = int(obj[j])
+                #rospy.loginfo("BodyPart="+str(body_part_name)+", k ==>"+str(k))
+
+                if k >= 0:
+                    peak = normalized_peaks[0][j][k]
+                    x = round(float(peak[1]) * width)
+                    y = round(float(peak[0]) * height)
+
+                    peopletrack_msgs = self.update_peopletrack_msgs(peopletrack_msgs,
+                                                                    body_part_name,
+                                                                    x,
+                                                                    y)
+
+            # TODO: Do something usefull with this
+            """
+            for k in range(K):
+                c_a = topology[k][2]
+                c_b = topology[k][3]
+                if obj[c_a] >= 0 and obj[c_b] >= 0:
+                    peak0 = normalized_peaks[0][c_a][obj[c_a]]
+                    peak1 = normalized_peaks[0][c_b][obj[c_b]]
+                    x0 = round(float(peak0[1]) * width)
+                    y0 = round(float(peak0[0]) * height)
+                    x1 = round(float(peak1[1]) * width)
+                    y1 = round(float(peak1[0]) * height)
+            """        
+            self.peopletrack_pub.publish(peopletrack_msgs)
+        
+    def update_peopletrack_msgs(self, peopletrack_msgs, body_part_name, x, y):
+        
+        body_part_msg = BodypartDetection()
+        body_part_msg.x = x
+        body_part_msg.y = y
+        # If we have the data the confidence is 100%
+        body_part_msg.confidence = 1.0
+        
+        # Arms
+        if body_part_name == "right_shoulder":
+            peopletrack_msgs.right_shoulder = body_part_msg
+        if body_part_name == "right_elbow":
+            peopletrack_msgs.right_elbow = body_part_msg
+        if body_part_name == "right_wrist":
+            peopletrack_msgs.right_wrist = body_part_msg
+        if body_part_name == "left_shoulder":
+            peopletrack_msgs.left_shoulder = body_part_msg            
+        if body_part_name == "left_elbow":
+            peopletrack_msgs.left_elbow = body_part_msg            
+        if body_part_name == "left_wrist":
+            peopletrack_msgs.left_wrist = body_part_msg
+
+        # Legs
+        if body_part_name == "right_hip":
+            peopletrack_msgs.right_hip = body_part_msg
+        if body_part_name == "right_knee":
+            peopletrack_msgs.right_knee = body_part_msg
+        if body_part_name == "right_ankle":
+            peopletrack_msgs.right_ankle = body_part_msg
+        if body_part_name == "left_hip":
+            peopletrack_msgs.left_hip = body_part_msg            
+        if body_part_name == "left_knee":
+            peopletrack_msgs.left_knee = body_part_msg            
+        if body_part_name == "left_ankle":
+            peopletrack_msgs.left_ankle = body_part_msg
+
+        # Face
+        if body_part_name == "nose":
+            peopletrack_msgs.nose = body_part_msg
+        if body_part_name == "neck":
+            peopletrack_msgs.neck = body_part_msg
+        if body_part_name == "right_eye":
+            peopletrack_msgs.right_eye = body_part_msg
+        if body_part_name == "left_eye":
+            peopletrack_msgs.left_eye = body_part_msg
+        if body_part_name == "right_ear":
+            peopletrack_msgs.right_ear = body_part_msg
+        if body_part_name == "left_ear":
+            peopletrack_msgs.left_ear = body_part_msg
+        
+
+
+        return peopletrack_msgs
 
 
 if __name__ == "__main__":
-    rospy.init_node("peopletracker_test_note", log_level=rospy.DEBUG)
-    pt_object = IgnisPoepleTracker(plot_images=True)
+    rospy.init_node("peopletracker_test_note", log_level=rospy.INFO)
+    pt_object = IgnisPoepleTracker(plot_images=False)
     pt_object.start_peopletracker()
+    print("Exiting script...")
