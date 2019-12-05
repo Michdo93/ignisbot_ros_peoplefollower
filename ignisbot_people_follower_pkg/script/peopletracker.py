@@ -96,8 +96,8 @@ class IgnisPoepleTracker(object):
             print(50.0 / (t1 - t0))
         
         rospy.loginfo("Define the Image processing variables")
-        mean = torch.Tensor([0.485, 0.456, 0.406]).cuda()
-        std = torch.Tensor([0.229, 0.224, 0.225]).cuda()
+        self.mean = torch.Tensor([0.485, 0.456, 0.406]).cuda()
+        self.std = torch.Tensor([0.229, 0.224, 0.225]).cuda()
         self.device = torch.device(self._device_to_use)
 
         rospy.loginfo("Clases to parse the obect of the NeuralNetwork and draw n the image")
@@ -125,7 +125,7 @@ class IgnisPoepleTracker(object):
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         image = PIL.Image.fromarray(image)
         image = transforms.functional.to_tensor(image).to(self.device)
-        image.sub_(mean[:, None, None]).div_(std[:, None, None])
+        image.sub_(self.mean[:, None, None]).div_(self.std[:, None, None])
         return image[None, ...]
     
     def execute(self, change):
