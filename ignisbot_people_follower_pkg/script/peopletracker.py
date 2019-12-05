@@ -184,8 +184,7 @@ class IgnisPoepleTracker(object):
         rospy.loginfo("Starting Loop...")
         self.camera.running = True
         self.camera.observe(self.execute, names='value')
-        while not rospy.is_shutdown():
-            pass      
+        rospy.spin()     
         rospy.loginfo("Terminating Loop...")
 
     
