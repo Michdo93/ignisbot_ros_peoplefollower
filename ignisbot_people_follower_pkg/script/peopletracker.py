@@ -134,13 +134,15 @@ class IgnisPoepleTracker(object):
 
         
     def __del__(self):
-        print("Terminating, deleting objects...")
-        self.camera.unobserve_all()        
-        print("Terminating, deleting objects...Cleanup finished")
+        pass
 
     
     def shutdown_hook(self):
         print ("Shutdown time! HOOK ACTIVATED")
+        print("Terminating, deleting objects...")
+        self.camera.unobserve_all()        
+        print("Terminating, deleting objects...Cleanup finished")
+        
         sys.exit(0)
         if self._plot_images:
             cv2.destroyAllWindows()
@@ -163,9 +165,9 @@ class IgnisPoepleTracker(object):
         cmap, paf = self.model_trt(data)
         cmap, paf = cmap.detach().cpu(), paf.detach().cpu()
         counts, objects, peaks = self.parse_objects(cmap, paf)#, cmap_threshold=0.15, link_threshold=0.15)
-        rospy.logdebug("counts Detected==>"+str(counts))
-        rospy.logdebug("Objects Detected==>"+str(objects))
-        rospy.logdebug("peaks Detected==>"+str(peaks))
+        #rospy.logdebug("counts Detected==>"+str(counts))
+        #rospy.logdebug("Objects Detected==>"+str(objects))
+        #rospy.logdebug("peaks Detected==>"+str(peaks))
         self.draw_objects(image, counts, objects, peaks)
         # Draw New Image
         if self._plot_images:
@@ -184,7 +186,8 @@ class IgnisPoepleTracker(object):
         rospy.loginfo("Starting Loop...")
         self.camera.running = True
         self.camera.observe(self.execute, names='value')
-        rospy.spin()        
+        while not rospy.is_shutdown():
+            pass      
         rospy.loginfo("Terminating Loop...")
 
     
@@ -220,7 +223,7 @@ class IgnisPoepleTracker(object):
                 # j is the index of the object in humanpose keypoints
                 body_part_name = keypoints[j]
                 k = int(obj[j])
-                rospy.loginfo("BodyPart="+str(body_part_name)+", k ==>"+str(k))
+                #rospy.loginfo("BodyPart="+str(body_part_name)+", k ==>"+str(k))
 
                 if k >= 0:
                     peak = normalized_peaks[0][j][k]
