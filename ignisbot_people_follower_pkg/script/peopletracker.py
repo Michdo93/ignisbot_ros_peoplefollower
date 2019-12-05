@@ -133,6 +133,9 @@ class IgnisPoepleTracker(object):
         return image[None, ...]
     
     def execute(self, change):
+
+        self.input_value = input("Press to get next batch if info...Q to quit==>")
+
         image = change['new']
         data = self.preprocess(image)
         cmap, paf = self.model_trt(data)
@@ -147,6 +150,9 @@ class IgnisPoepleTracker(object):
             cv2.imshow("PeopleTracking", image)
             cv2.waitKey(1)
         #image_w.value = bgr8_to_jpeg(image[:, ::-1, :])
+
+        if self.input_value == "Q":
+            sys.exit(0)
     
     def start_peopletracker(self):
         rospy.loginfo("Starting Loop...")
