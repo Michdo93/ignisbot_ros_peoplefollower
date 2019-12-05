@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os
+import sys
 
 # ROS imports
 import rospy
@@ -49,6 +50,7 @@ class IgnisPoepleTracker(object):
 
         rospy.loginfo("Creating topology")
         topology = trt_pose.coco.coco_category_to_topology(human_pose)
+        rospy.logdebug("Topology====>"+str(topology))
 
         rospy.loginfo("# Load the model")
         num_parts = len(human_pose['keypoints'])
