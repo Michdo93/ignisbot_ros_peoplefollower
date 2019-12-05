@@ -26,7 +26,7 @@ import cv2
 
 class IgnisPoepleTracker(object):
 
-    def __init__(self, do_benchmark=True, device_to_use="cuda", csi_camera=True):
+    def __init__(self, do_benchmark=True, device_to_use="cuda", csi_camera=True, plot_images=False):
         """
         device_to_use: Can be "cpu" or "cuda". If you dont have cuda, then use cpu.
         csi_camera: If true we conside camera images come from CSI, otherwise its a USB camera. Assuming 
@@ -34,6 +34,7 @@ class IgnisPoepleTracker(object):
         """
         rospy.loginfo("Starting IgnisPeopleTracker...")
         self._device_to_use = device_to_use
+        self._plot_images = plot_images
         
         rospy.loginfo("Getting Path to package...")
         follow_people_configfiles_path = rospkg.RosPack().get_path('ignisbot_people_follower_pkg')+"/trt_config_files"
@@ -137,13 +138,14 @@ class IgnisPoepleTracker(object):
         cmap, paf = self.model_trt(data)
         cmap, paf = cmap.detach().cpu(), paf.detach().cpu()
         counts, objects, peaks = self.parse_objects(cmap, paf)#, cmap_threshold=0.15, link_threshold=0.15)
+        rospy.logdebug("counts Detected==>"+str(counts))
+        rospy.logdebug("Objects Detected==>"+str(objects))
+        rospy.logdebug("peaks Detected==>"+str(peaks))
         self.draw_objects(image, counts, objects, peaks)
         # Draw New Image
-        #plt.figure()
-        #plt.imshow(image) 
-        #plt.show()
-        cv2.imshow("PeopleTracking", image)
-        cv2.waitKey(1)
+        if self._plot_images:
+            cv2.imshow("PeopleTracking", image)
+            cv2.waitKey(1)
         #image_w.value = bgr8_to_jpeg(image[:, ::-1, :])
     
     def start_peopletracker(self):
@@ -154,11 +156,12 @@ class IgnisPoepleTracker(object):
             rospy.spin()
         except KeyboardInterrupt:
             rospy.loginfo("Shutting down")
-        cv2.destroyAllWindows()
+        if self._plot_images:
+            cv2.destroyAllWindows()
         rospy.loginfo("Terminating Loop...")
 
 
 if __name__ == "__main__":
     rospy.init_node("peopletracker_test_note", log_level=rospy.DEBUG)
-    pt_object = IgnisPoepleTracker()
+    pt_object = IgnisPoepleTracker(plot_images=True)
     pt_object.start_peopletracker()
