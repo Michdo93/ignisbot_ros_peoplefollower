@@ -142,8 +142,6 @@ class IgnisPoepleTracker(object):
         print("Terminating, deleting objects...")
         self.camera.unobserve_all()        
         print("Terminating, deleting objects...Cleanup finished")
-        
-        sys.exit(0)
         if self._plot_images:
             cv2.destroyAllWindows()
         print ("Shutdown time! HOOK ACTIVATED...DONE")
