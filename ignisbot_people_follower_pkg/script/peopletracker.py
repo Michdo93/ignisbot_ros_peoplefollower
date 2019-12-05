@@ -43,7 +43,7 @@ class IgnisPoepleTracker(object):
         rospy.loginfo("Starting IgnisPeopleTracker...")
 
         # Variable to avoud publisher errors when closing script.
-        self.is_shuting_down = False
+        
 
         self._device_to_use = device_to_use
         self._plot_images = plot_images
@@ -148,7 +148,7 @@ class IgnisPoepleTracker(object):
 
     
     def shutdown_hook(self):
-        self.is_shuting_down = True
+
         print ("Shutdown time! HOOK ACTIVATED")
         print("Terminating, deleting objects...")
         self.camera.unobserve_all()        
@@ -248,27 +248,16 @@ class IgnisPoepleTracker(object):
                     global_y += y
                     global_detections_num += 1
 
-            # TODO: Do something usefull with this
-            """
-            for k in range(K):
-                c_a = topology[k][2]
-                c_b = topology[k][3]
-                if obj[c_a] >= 0 and obj[c_b] >= 0:
-                    peak0 = normalized_peaks[0][c_a][obj[c_a]]
-                    peak1 = normalized_peaks[0][c_b][obj[c_b]]
-                    x0 = round(float(peak0[1]) * width)
-                    y0 = round(float(peak0[0]) * height)
-                    x1 = round(float(peak1[1]) * width)
-                    y1 = round(float(peak1[0]) * height)
-            """
-            if not self.is_shuting_down:     
-                self.peopletrack_pub.publish(peopletrack_msgs)
+            
+            self.peopletrack_pub.publish(peopletrack_msgs)
         
         global_bodypart.x = round(float(global_x) / global_detections_num)
         global_bodypart.y = round(float(global_y) / global_detections_num)
 
-        if not self.is_shuting_down:
-            self.global_detection_pub.publish(global_bodypart)
+        rospy.loginfo(str(global_bodypart))
+
+        self.global_detection_pub.publish(global_bodypart)
+        
         
     def update_peopletrack_msgs(self, peopletrack_msgs, body_part_name, x, y):
         
