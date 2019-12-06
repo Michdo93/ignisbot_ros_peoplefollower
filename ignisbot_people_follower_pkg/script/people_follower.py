@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-
+import math
 # ROS imports
 import rospy
 from geometry_msgs.msg import Twist
@@ -26,6 +26,10 @@ class IgnisPoepleFollower(object):
         self.found_counter = 0
         # Times you need to detect a person or not detect to change state
         self.delta_counter = 5
+
+        # Camera Pan related values:
+        self.CAMERA_PITCH_SIM_RANGES = {"max":0.86,
+                                        "min":-1.21}
 
         self.common_rate = rospy.Rate(5)
         self.global_detection_topic = '/ignis_peopletracker_ros/global_detection'
@@ -110,11 +114,25 @@ class IgnisPoepleFollower(object):
         value = interp(pixel_delta,[-self.POS_CENTER,self.POS_CENTER], [-self.MOVE_SPEED,self.MOVE_SPEED])
         return value
     
+    
+    def convert_pixel_to_angle(self, pixel_delta):
+        """
+        This converts the pixeldelta in values acceptable for angles pan in real robot.
+        """
+        # Deltas wont exceed the pos center value
+        value = interp(pixel_delta,[-self.POS_CENTER,self.POS_CENTER], [self.CAMERA_PITCH_SIM_RANGES["min"],self.CAMERA_PITCH_SIM_RANGES["max"]])
+        return value
+    
     def move_cmd_vel(self, linear,angular):
         cmd_vel_obj = Twist()
         cmd_vel_obj.linear.x = linear
         cmd_vel_obj.angular.z = angular
         self.cmd_vel_pub.publish(cmd_vel_obj)
+    
+    def move_camera_pan(self, angle):
+        pan_angle_obj = Float64()
+        pan_angle_obj.data= angle
+        self.camera_tilt_pub.publish(pan_angle_obj)
     
     def person_follow(self):
         """
@@ -127,7 +145,7 @@ class IgnisPoepleFollower(object):
             y_val = self.global_detection.y
             # Due to the fact that non detection is inmidate, but considere lost no, we have to filter that
             not_null_values = x_val != 0 or y_val != 0
-            
+
             if self.person_found and not_null_values:
                 
 
@@ -151,12 +169,16 @@ class IgnisPoepleFollower(object):
                 # ---------------------
                 delta_y =  y_val - self.POS_CENTER
 
-                linear_speed = self.convert_pixel_to_speed(pixel_delta=delta_y)
-                rospy.loginfo("Person Follow, L-Speed Delta Int="+str(linear_speed))
+                #linear_speed = self.convert_pixel_to_speed(pixel_delta=delta_y)
+                #rospy.loginfo("Person Follow, L-Speed Delta Int="+str(linear_speed))
 
                 # We multiply it to magnify the speed, originals are too low.
-                final_l_speed = linear_speed * self.CMD_VEL_FACTOR
-                self.move_cmd_vel(linear=final_l_speed,angular=0.0)
+                #final_l_speed = linear_speed * self.CMD_VEL_FACTOR
+                #self.move_cmd_vel(linear=final_l_speed,angular=0.0)
+
+                # LOOKING UP DOWN with Camera Pan
+                pitch_angle_rad = self.convert_pixel_to_angle(pixel_delta=delta_y)
+                self.move_camera_pan(pitch_angle_rad)
 
 
             else:
