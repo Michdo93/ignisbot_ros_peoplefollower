@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<launch>
+    <node   name="ignis_peoplefollower_node"
+            pkg="ignisbot_people_follower_pkg"
+            type="peopletracker.py"
+            respawn="false"
+            output="screen"
+            args="">
+    </node>
+
+</launch>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<launch>
+    <include file="$(find ignisbot_people_follower_pkg)/launch/ignisbot_peopletracker.launch"/>
+    <include file="$(find ignisbot_people_follower_pkg)/launch/ignisbot_peoplefollower.launch"/>
+
+</launch>
