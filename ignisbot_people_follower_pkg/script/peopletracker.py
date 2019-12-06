@@ -31,6 +31,9 @@ numpy.set_printoptions(threshold=sys.maxsize)
 # OpenPose objects
 from openpose_ros_msgs.msg import PersonDetection, BodypartDetection
 
+# Pickle utils
+from pickle_commons import update_pickle_file, read_pickle_file
+
 class IgnisPoepleTracker(object):
 
     def __init__(self, do_benchmark=True, device_to_use="cuda", csi_camera=True, plot_images=False):
@@ -42,9 +45,12 @@ class IgnisPoepleTracker(object):
 
         rospy.loginfo("Starting IgnisPeopleTracker...")
 
-        # Variable to avoud publisher errors when closing script.
-        
 
+        # Path to optimised pickled model
+        PKL_OPTIMIZED_MODEL = "optimised_model.pickle"
+        pkl_optimized_model_weights_path = os.path.join(follow_people_configfiles_path, PKL_OPTIMIZED_MODEL)
+
+        # Variable to avoid publisher errors when closing script.
         self._device_to_use = device_to_use
         self._plot_images = plot_images
 
@@ -72,6 +78,12 @@ class IgnisPoepleTracker(object):
         self.topology = trt_pose.coco.coco_category_to_topology(self.human_pose)
         rospy.logdebug("Topology====>"+str(self.topology))
 
+        # We check if an optimised model was created already
+        if os.path.isfile(pkl_optimized_model_weights_path):
+            pass
+        else:
+            pass
+        
         rospy.loginfo("# Load the model")
         num_parts = len(self.human_pose['keypoints'])
         num_links = len(self.human_pose['skeleton'])
@@ -107,6 +119,7 @@ class IgnisPoepleTracker(object):
         rospy.loginfo("We now load the saved model using Torchtrt")
         self.model_trt = TRTModule()
         self.model_trt.load_state_dict(torch.load(optimized_model_weights_path))
+
 
         
         rospy.loginfo("We benchmark the model")
