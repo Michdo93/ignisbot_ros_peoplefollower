@@ -17,6 +17,7 @@ class IgnisPoepleFollower(object):
     
     def _check_global_detection_ready(self):
         self.global_detection = None
+        self.person_found = False
         rospy.logdebug("Waiting for "+self.global_detection_topic+" to be READY...")
         while self.global_detection is None and not rospy.is_shutdown():
             try:
@@ -26,6 +27,10 @@ class IgnisPoepleFollower(object):
             except:
                 rospy.logerr("Current "+self.global_detection_topic+" not ready yet, retrying...")
         
+        self.person_found = self.check_person_found(self.global_detection)
+    
+    def check_person_found(self, bodypart_msg):
+        return bodypart_msg.x != 0 or bodypart_msg.y != 0        
 
     def global_persondetection_callback(self, msg):
         """
@@ -34,13 +39,8 @@ class IgnisPoepleFollower(object):
         Its the person detection equivalent to blobs.
         """
         self.global_detection = msg        
-
-        if self.global_detection.x != 0 or self.global_detection.y != 0:
-            # We have a person detection
-            self.person_found = True
-        else:
-            rospy.logdebug("No person found...")
-            self.person_found = False
+        self.person_found = self.check_person_found(self.global_detection)
+        
 
     def person_search(self):
         rospy.logwarn("Starting PersonSearch...")
