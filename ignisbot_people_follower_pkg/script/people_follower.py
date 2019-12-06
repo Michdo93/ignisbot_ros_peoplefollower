@@ -53,11 +53,13 @@ class IgnisPoepleFollower(object):
         self.state_pub = rospy.Publisher("/state", Float64, queue_size=1)        
 
         self.control_effort_topic = "/control_effort"
-        self._check_control_effort_ready()
+        s#elf._check_control_effort_ready()
+        self.pan_camera_pid_control = 0.0
         rospy.Subscriber(self.control_effort_topic, Float64, self.control_effort_callback)
 
     def control_effort_callback(self, msg):
         self.pan_camera_pid_control = msg.data
+        rospy.loginfo(str(self.pan_camera_pid_control))
     
     def get_pan_control_value(self):
         return self.pan_camera_pid_control.data
