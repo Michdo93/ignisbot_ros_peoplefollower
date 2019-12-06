@@ -43,12 +43,7 @@ class IgnisPoepleTracker(object):
         a Jetson Card is used.
         """
 
-        rospy.loginfo("Starting IgnisPeopleTracker...")
-
-
-        # Path to optimised pickled model
-        PKL_OPTIMIZED_MODEL = "optimised_model.pickle"
-        pkl_optimized_model_weights_path = os.path.join(follow_people_configfiles_path, PKL_OPTIMIZED_MODEL)
+        rospy.loginfo("Starting IgnisPeopleTracker...")        
 
         # Variable to avoid publisher errors when closing script.
         self._device_to_use = device_to_use
@@ -66,6 +61,9 @@ class IgnisPoepleTracker(object):
         rospy.loginfo("Getting Path to package...")
         follow_people_configfiles_path = rospkg.RosPack().get_path('ignisbot_people_follower_pkg')+"/trt_config_files"
 
+        # Path to optimised pickled model
+        PKL_OPTIMIZED_MODEL = "optimised_model.pickle"
+        pkl_optimized_model_weights_path = os.path.join(follow_people_configfiles_path, PKL_OPTIMIZED_MODEL)
 
         rospy.loginfo("We get the human pose json file that described the human pose") 
         humanPose_file_path = os.path.join(follow_people_configfiles_path, 'human_pose.json')
@@ -83,7 +81,7 @@ class IgnisPoepleTracker(object):
             pass
         else:
             pass
-        
+
         rospy.loginfo("# Load the model")
         num_parts = len(self.human_pose['keypoints'])
         num_links = len(self.human_pose['skeleton'])
