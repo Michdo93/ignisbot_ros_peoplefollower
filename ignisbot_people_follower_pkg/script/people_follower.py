@@ -20,6 +20,7 @@ class IgnisPoepleFollower(object):
 
         # Moving Speed
         self.MOVE_SPEED = 0.5
+        self.CMD_VEL_FACTOR = 10
 
         self.not_found_counter = 0
         self.found_counter = 0
@@ -121,12 +122,13 @@ class IgnisPoepleFollower(object):
                 y_val = self.global_detection.y
 
                 # delta_x > 0 , have to turn right, delta_x = 0 centered, delta_x < 0 turn left
-                delta_x =  x_val - self.POS_CENTER
+                delta_x =  self.POS_CENTER - x_val
 
                 speed = self.convert_pixel_to_speed(pixel_delta=delta_x)
                 rospy.loginfo("Person Follow, Speed Delta Int="+str(speed))
 
-                cmd_vel_obj.angular.z = speed
+                # We multiply it to magnify the speed, originals are too low.
+                cmd_vel_obj.angular.z = speed * self.CMD_VEL_FACTOR
                 self.cmd_vel_pub.publish(cmd_vel_obj)
 
 
