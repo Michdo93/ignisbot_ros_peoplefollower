@@ -123,10 +123,14 @@ class IgnisPoepleFollower(object):
         
 
         while self.person_found and not rospy.is_shutdown():
+            x_val = self.global_detection.x
+            y_val = self.global_detection.y
+            # Due to the fact that non detection is inmidate, but considere lost no, we have to filter that
+            not_null_values = x_val != 0 or y_val != 0
+            
+            if self.person_found and not_null_values:
+                
 
-            if self.person_found:
-                x_val = self.global_detection.x
-                y_val = self.global_detection.y
 
                 # TURNING LEFT OR RIGHT
                 # ---------------------
