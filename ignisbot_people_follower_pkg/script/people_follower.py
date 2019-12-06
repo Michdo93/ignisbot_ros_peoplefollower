@@ -121,19 +121,36 @@ class IgnisPoepleFollower(object):
                 x_val = self.global_detection.x
                 y_val = self.global_detection.y
 
+                # TURNING LEFT OR RIGHT
+                # ---------------------
                 # delta_x > 0 , have to turn right, delta_x = 0 centered, delta_x < 0 turn left
                 delta_x =  self.POS_CENTER - x_val
 
-                speed = self.convert_pixel_to_speed(pixel_delta=delta_x)
-                rospy.loginfo("Person Follow, Speed Delta Int="+str(speed))
+                angular_speed = self.convert_pixel_to_speed(pixel_delta=delta_x)
+                rospy.loginfo("Person Follow, A-Speed Delta Int="+str(angular_speed))
 
                 # We multiply it to magnify the speed, originals are too low.
-                cmd_vel_obj.angular.z = speed * self.CMD_VEL_FACTOR
+                #cmd_vel_obj.angular.z = angular_speed * self.CMD_VEL_FACTOR
+                # TODO: Pending put to zero if its too low, to allow linear to affect also
+                #self.cmd_vel_pub.publish(cmd_vel_obj)
+
+                # Looking UP or DOWN
+                # ---------------------
+                delta_y =  self.POS_CENTER - y_val
+
+                linear_speed = self.convert_pixel_to_speed(pixel_delta=delta_x)
+                rospy.loginfo("Person Follow, L-Speed Delta Int="+str(linear_speed))
+
+                # We multiply it to magnify the speed, originals are too low.
+                cmd_vel_obj.linear.x = linear_speed * self.CMD_VEL_FACTOR
                 self.cmd_vel_pub.publish(cmd_vel_obj)
 
 
             else:
                 rospy.logwarn("You need a person to follow, find it!")
+                cmd_vel_obj.linear.x = 0.0
+                cmd_vel_obj.angular.z = 0.0
+                self.cmd_vel_pub.publish(cmd_vel_obj)
             
             self.common_rate.sleep()
 
