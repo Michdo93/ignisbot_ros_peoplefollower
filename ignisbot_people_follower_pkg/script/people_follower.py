@@ -94,6 +94,7 @@ class IgnisPoepleFollower(object):
 
     def person_search(self):
         rospy.logwarn("Starting PersonSearch...")
+        self.move_cmd_vel(linear=0.0,angular=0.0)
 
         while not self.person_found and not rospy.is_shutdown():
             self.common_rate.sleep()
@@ -109,11 +110,17 @@ class IgnisPoepleFollower(object):
         value = interp(pixel_delta,[-self.POS_CENTER,self.POS_CENTER], [-self.MOVE_SPEED,self.MOVE_SPEED])
         return value
     
+    def move_cmd_vel(self, linear,angular):
+        cmd_vel_obj = Twist()
+        cmd_vel_obj.linear.x = linear
+        cmd_vel_obj.angular.z = angular
+        self.cmd_vel_pub.publish(cmd_vel_obj)
+    
     def person_follow(self):
         """
         Based on the person global_detection, we move the camera pan and the wheels
         """
-        cmd_vel_obj = Twist()
+        
 
         while self.person_found and not rospy.is_shutdown():
 
@@ -133,24 +140,24 @@ class IgnisPoepleFollower(object):
                 #cmd_vel_obj.angular.z = angular_speed * self.CMD_VEL_FACTOR
                 # TODO: Pending put to zero if its too low, to allow linear to affect also
                 #self.cmd_vel_pub.publish(cmd_vel_obj)
+                #final_l_speed = angular_speed * self.CMD_VEL_FACTOR
+                #self.move_cmd_vel(linear=0.0,angular=0.0)
 
                 # Looking UP or DOWN
                 # ---------------------
-                delta_y =  self.POS_CENTER - y_val
+                delta_y =  y_val - self.POS_CENTER
 
                 linear_speed = self.convert_pixel_to_speed(pixel_delta=delta_y)
                 rospy.loginfo("Person Follow, L-Speed Delta Int="+str(linear_speed))
 
                 # We multiply it to magnify the speed, originals are too low.
-                cmd_vel_obj.linear.x = linear_speed * self.CMD_VEL_FACTOR
-                self.cmd_vel_pub.publish(cmd_vel_obj)
+                final_l_speed = linear_speed * self.CMD_VEL_FACTOR
+                self.move_cmd_vel(linear=final_l_speed,angular=0.0)
 
 
             else:
                 rospy.logwarn("You need a person to follow, find it!")
-                cmd_vel_obj.linear.x = 0.0
-                cmd_vel_obj.angular.z = 0.0
-                self.cmd_vel_pub.publish(cmd_vel_obj)
+                self.move_cmd_vel(linear=0.0,angular=0.0)
             
             self.common_rate.sleep()
 
