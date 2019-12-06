@@ -37,7 +37,7 @@ class IgnisPoepleFollower(object):
     def check_person_found(self, bodypart_msg):
 
         if bodypart_msg.x != 0 or bodypart_msg.y != 0:
-            if self.not_found_counter > 0
+            if self.not_found_counter > 0:
                 self.not_found_counter -= 1            
             self.found_counter += 1
             # To avoid value getting too big
@@ -49,7 +49,7 @@ class IgnisPoepleFollower(object):
             if self.not_found_counter > self.delta_counter:
                 self.not_found_counter = self.delta_counter 
 
-            if self.found_counter > 0
+            if self.found_counter > 0:
                 self.found_counter -= 1
         
         if self.found_counter >= self.delta_counter:
