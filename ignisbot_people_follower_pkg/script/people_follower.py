@@ -77,7 +77,8 @@ class IgnisPoepleFollower(object):
     def person_search(self):
         rospy.logwarn("Starting PersonSearch...")
 
-        while not self.person_found and not rospy.is_shutdown():
+        #while not self.person_found and not rospy.is_shutdown():
+        while not rospy.is_shutdown():
             self.common_rate.sleep()
         
         rospy.logwarn("PersonSearch finished. PersonFound")
