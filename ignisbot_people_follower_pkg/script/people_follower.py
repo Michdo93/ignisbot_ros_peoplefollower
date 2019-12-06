@@ -94,8 +94,7 @@ class IgnisPoepleFollower(object):
     def person_search(self):
         rospy.logwarn("Starting PersonSearch...")
 
-        #while not self.person_found and not rospy.is_shutdown():
-        while not rospy.is_shutdown():
+        while not self.person_found and not rospy.is_shutdown():
             self.common_rate.sleep()
         
         rospy.logwarn("PersonSearch finished. PersonFound")
@@ -115,28 +114,38 @@ class IgnisPoepleFollower(object):
         """
         cmd_vel_obj = Twist()
 
-        if self.person_found:
-            x_val = self.global_detection.x
-            y_val = self.global_detection.y
+        while self.person_found and not rospy.is_shutdown():
 
-            # delta_x > 0 , have to turn right, delta_x = 0 centered, delta_x < 0 turn left
-            delta_x =  x_val - self.POS_CENTER
+            if self.person_found:
+                x_val = self.global_detection.x
+                y_val = self.global_detection.y
 
-            speed = convert_pixel_to_speed(pixel_delta=delta_x)
-            rospy.lognfo("Speed Delta Int="+str(speed))
+                # delta_x > 0 , have to turn right, delta_x = 0 centered, delta_x < 0 turn left
+                delta_x =  x_val - self.POS_CENTER
 
-            cmd_vel_obj.angular.z = speed
-            self.cmd_vel_pub.publish(cmd_vel_obj)
+                speed = convert_pixel_to_speed(pixel_delta=delta_x)
+                rospy.lognfo("Person Follow, Speed Delta Int="+str(speed))
 
-
-        else:
-            rospy.logwarn("You need a person to follow, find it!")
+                cmd_vel_obj.angular.z = speed
+                self.cmd_vel_pub.publish(cmd_vel_obj)
 
 
+            else:
+                rospy.logwarn("You need a person to follow, find it!")
+            
+            self.common_rate.sleep()
+
+
+        
+    def start_follow_person_loop(self):
+
+        while not self.person_found and not rospy.is_shutdown():
+            self.person_search()
+            self.person_follow()
 
 
 
 if __name__ == "__main__":
     rospy.init_node("peoplet_follower_test_node", log_level=rospy.DEBUG)
     pf_object = IgnisPoepleFollower()
-    pf_object.person_search()
+    pf_object.start_follow_person_loop()
