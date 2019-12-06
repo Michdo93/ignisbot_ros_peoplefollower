@@ -45,6 +45,9 @@ class IgnisPoepleFollower(object):
         self.tail_wag_pub = rospy.Publisher("/ignisbot/tailwag_freq", Float64, queue_size=1)
         self.cmd_vel_pub = rospy.Publisher("/cmd_vel", Twist, queue_size=1)
 
+        # We set Robot to start searching
+        self.move_camera_pan(-0.1)
+
     
     def _check_global_detection_ready(self):
         self.global_detection = None
@@ -184,10 +187,10 @@ class IgnisPoepleFollower(object):
                 # TURNING LEFT OR RIGHT
                 # ---------------------
                 # delta_x > 0 , have to turn right, delta_x = 0 centered, delta_x < 0 turn left
-                delta_x =  self.POS_CENTER - x_val
+                #delta_x =  self.POS_CENTER - x_val
 
-                angular_speed = self.convert_pixel_to_speed(pixel_delta=delta_x)
-                rospy.loginfo("Person Follow, A-Speed Delta Int="+str(angular_speed))
+                #angular_speed = self.convert_pixel_to_speed(pixel_delta=delta_x)
+                #rospy.loginfo("Person Follow, A-Speed Delta Int="+str(angular_speed))
 
                 # We multiply it to magnify the speed, originals are too low.
                 #cmd_vel_obj.angular.z = angular_speed * self.CMD_VEL_FACTOR
@@ -209,7 +212,9 @@ class IgnisPoepleFollower(object):
 
                 # LOOKING UP DOWN with Camera Pan
                 if self.nose_found:
+                    rospy.logwarn("self.poses_keypoints.nose.y="+str(self.poses_keypoints.nose.y))
                     delta_nose_y = self.poses_keypoints.nose.y - self.POS_CENTER
+                    rospy.logwarn("delta_nose_y="+str(delta_nose_y))
                     pitch_angle_rad = self.convert_pixel_to_angle(pixel_delta=delta_nose_y)
                     rospy.logwarn("Nose angle="+str(pitch_angle_rad))
 
