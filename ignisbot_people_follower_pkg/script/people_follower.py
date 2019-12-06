@@ -52,6 +52,7 @@ class IgnisPoepleFollower(object):
         self.setpoint_pub = rospy.Publisher("/setpoint", Float64, queue_size=1)
         self.state_pub = rospy.Publisher("/state", Float64, queue_size=1)
         self.control_effort_topic = "/control_effort"
+        self._check_control_effort_ready()
         rospy.Subscriber(self.control_effort_topic, Float64, self.control_effort_callback)
 
     def control_effort_callback(self, msg):
