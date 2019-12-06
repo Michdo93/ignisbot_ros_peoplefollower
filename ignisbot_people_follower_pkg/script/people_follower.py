@@ -36,6 +36,10 @@ class IgnisPoepleFollower(object):
         self._check_global_detection_ready()
         rospy.Subscriber(self.global_detection_topic, BodypartDetection, self.global_persondetection_callback)
 
+        self.poses_keypoints_topic = '/ignis_peopletracker_ros/detected_poses_keypoints'
+        self._check_poses_keypoints_ready()
+        rospy.Subscriber(self.poses_keypoints_topic, PersonDetection, self.poses_keypoints_callback)
+
         # Movement Topics publishers
         self.camera_tilt_pub = rospy.Publisher("/jetdog/camera_tilt_joint_position_controller/command", Float64, queue_size=1)
         self.tail_wag_pub = rospy.Publisher("/ignisbot/tailwag_freq", Float64, queue_size=1)
@@ -44,7 +48,6 @@ class IgnisPoepleFollower(object):
     
     def _check_global_detection_ready(self):
         self.global_detection = None
-        self.person_found = False
         rospy.logdebug("Waiting for "+self.global_detection_topic+" to be READY...")
         while self.global_detection is None and not rospy.is_shutdown():
             try:
@@ -54,8 +57,27 @@ class IgnisPoepleFollower(object):
             except:
                 rospy.logerr("Current "+self.global_detection_topic+" not ready yet, retrying...")
         
-        self.person_found = self.check_person_found(self.global_detection)
+        self.check_person_found(self.global_detection)
+
     
+    def _check_poses_keypoints_ready(self):
+        self.poses_keypoints = None
+        rospy.logdebug("Waiting for "+self.poses_keypoints_topic+" to be READY...")
+        while self.poses_keypoints is None and not rospy.is_shutdown():
+            try:
+                self.poses_keypoints = rospy.wait_for_message(self.poses_keypoints_topic, PersonDetection, timeout=1.0)
+                rospy.logdebug("Current "+self.poses_keypoints_topic+" READY=>")
+
+            except:
+                rospy.logerr("Current "+self.poses_keypoints_topic+" not ready yet, retrying...")
+        
+        self.check_nose_found(self.poses_keypoints)
+    
+    def check_nose_found(self, poses_msg):
+
+        self.nose_found = poses_msg.nose.x != 0 or poses_msg.nose.y != 0 
+ 
+
     def check_person_found(self, bodypart_msg):
 
         if bodypart_msg.x != 0 or bodypart_msg.y != 0:
@@ -94,6 +116,15 @@ class IgnisPoepleFollower(object):
         """
         self.global_detection = msg        
         self.check_person_found(self.global_detection)
+
+    
+    def poses_keypoints_callback(self, msg):
+        """
+        Get positions of all the keypoints of the person detected and has the Person Id
+        and number of persons detected
+        """
+        self.poses_keypoints = msg        
+        self.check_nose_found(self.poses_keypoints)
         
 
     def person_search(self):
@@ -177,8 +208,14 @@ class IgnisPoepleFollower(object):
                 #self.move_cmd_vel(linear=final_l_speed,angular=0.0)
 
                 # LOOKING UP DOWN with Camera Pan
-                pitch_angle_rad = self.convert_pixel_to_angle(pixel_delta=delta_y)
-                self.move_camera_pan(pitch_angle_rad)
+                if self.nose_found:
+                    delta_nose_y = self.poses_keypoints.nose.y - self.POS_CENTER
+                    pitch_angle_rad = self.convert_pixel_to_angle(pixel_delta=delta_nose_y)
+                    rospy.logwarn("Nose angle="+str(pitch_angle_rad))
+
+                    self.move_camera_pan(pitch_angle_rad)
+                else:
+                    rospy.logwarn("Nose NOT FOUND")
 
 
             else:
