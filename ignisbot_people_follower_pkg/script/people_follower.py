@@ -48,6 +48,30 @@ class IgnisPoepleFollower(object):
         # We set Robot to start searching
         self.move_camera_pan(-0.1)
 
+        # Camera PID setup
+        self.setpoint_pub = rospy.Publisher("/setpoint", Float64, queue_size=1)
+        self.state_pub = rospy.Publisher("/state", Float64, queue_size=1)
+        self.control_effort_topic = "/control_effort"
+        rospy.Subscriber(self.control_effort_topic, Float64, self.control_effort_callback)
+
+    def control_effort_callback(self, msg):
+        self.pan_camera_pid_control = msg.data
+    
+    def get_pan_control_value(self):
+        return self.pan_camera_pid_control.data
+
+    
+    def _check_control_effort_ready(self):
+        self.pan_camera_pid_control = None
+        rospy.logdebug("Waiting for "+self.control_effort_topic+" to be READY...")
+        while self.pan_camera_pid_control is None and not rospy.is_shutdown():
+            try:
+                self.pan_camera_pid_control = rospy.wait_for_message(self.control_effort_topic, Float64, timeout=1.0)
+                rospy.logdebug("Current "+self.control_effort_topic+" READY=>")
+
+            except:
+                rospy.logerr("Current "+self.control_effort_topic+" not ready yet, retrying...")
+
     
     def _check_global_detection_ready(self):
         self.global_detection = None
@@ -212,13 +236,22 @@ class IgnisPoepleFollower(object):
 
                 # LOOKING UP DOWN with Camera Pan
                 if self.nose_found:
-                    rospy.logwarn("self.poses_keypoints.nose.y="+str(self.poses_keypoints.nose.y))
+                    #rospy.logwarn("self.poses_keypoints.nose.y="+str(self.poses_keypoints.nose.y))
                     delta_nose_y = self.poses_keypoints.nose.y - self.POS_CENTER
-                    rospy.logwarn("delta_nose_y="+str(delta_nose_y))
-                    pitch_angle_rad = self.convert_pixel_to_angle(pixel_delta=delta_nose_y)
-                    rospy.logwarn("Nose angle="+str(pitch_angle_rad))
+                    #rospy.logwarn("delta_nose_y="+str(delta_nose_y))
+                    #pitch_angle_rad = self.convert_pixel_to_angle(pixel_delta=delta_nose_y)
+                    #rospy.logwarn("Nose angle="+str(pitch_angle_rad))
 
-                    self.move_camera_pan(pitch_angle_rad)
+                    setpoint_obj = Float64()
+                    setpoint_obj.data = 0.0
+                    self.setpoint_pub.publish(setpoint_obj)
+
+                    state_obj = Float64()
+                    state_obj.data = delta_nose_y
+                    self.state_pub.publish(state_obj)
+
+                    pitch_angle_pid = self.get_pan_control_value()
+                    self.move_camera_pan(pitch_angle_pid)
                 else:
                     rospy.logwarn("Nose NOT FOUND")
 
