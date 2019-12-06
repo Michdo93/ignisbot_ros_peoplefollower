@@ -35,7 +35,7 @@ class IgnisPoepleFollower(object):
         """
         self.global_detection = msg        
 
-        if x_value != 0 or y_value != 0:
+        if self.global_detection.x != 0 or self.global_detection.y != 0:
             # We have a person detection
             self.person_found = True
         else:
