@@ -78,7 +78,8 @@ class IgnisPoepleFollower(object):
                 self.pan_camera_pid_control = rospy.wait_for_message(self.control_effort_topic, Float64, timeout=1.0)
                 rospy.logdebug("Current "+self.control_effort_topic+" READY=>")
 
-            except:
+            except Exception as e:
+                print(e)
                 rospy.logerr("Current "+self.control_effort_topic+" not ready yet, retrying...")
 
     
