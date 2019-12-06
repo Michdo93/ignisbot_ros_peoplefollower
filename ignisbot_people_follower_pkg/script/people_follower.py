@@ -2,13 +2,25 @@
 
 # ROS imports
 import rospy
+from geometry_msgs.msg import Twist
+from std_msgs.msg import Float64
 
 # OpenPose objects
 from openpose_ros_msgs.msg import PersonDetection, BodypartDetection
 
+from numpy import interp
+
 class IgnisPoepleFollower(object):
 
     def __init__(self):
+
+        # This is based on the peopletracker image pixel size 224x224
+        self.MAX_POS = 224
+        self.POS_CENTER = self.MAX_POS / 2
+
+        # Moving Speed
+        self.MOVE_SPEED = 0.5
+
         self.not_found_counter = 0
         self.found_counter = 0
         # Times you need to detect a person or not detect to change state
@@ -18,6 +30,11 @@ class IgnisPoepleFollower(object):
         self.global_detection_topic = '/ignis_peopletracker_ros/global_detection'
         self._check_global_detection_ready()
         rospy.Subscriber(self.global_detection_topic, BodypartDetection, self.global_persondetection_callback)
+
+        # Movement Topics publishers
+        self.camera_tilt_pub = rospy.Publisher("/jetdog/camera_tilt_joint_position_controller/command", Float64, queue_size=1)
+        self.tail_wag_pub = rospy.Publisher("/ignisbot/tailwag_freq", Float64, queue_size=1)
+        self.cmd_vel_pub = rospy.Publisher("/cmd_vel", Twist, queue_size=1)
 
     
     def _check_global_detection_ready(self):
@@ -82,6 +99,39 @@ class IgnisPoepleFollower(object):
             self.common_rate.sleep()
         
         rospy.logwarn("PersonSearch finished. PersonFound")
+
+
+    def convert_pixel_to_speed(self, pixel_delta):
+        """
+        This converts the pixeldelta in values acceptable for speeds in real robot.
+        """
+        # Deltas wont exceed the pos center value
+        value = interp(pixel_delta,[-self.POS_CENTER,self.POS_CENTER], [-self.MOVE_SPEED,self.MOVE_SPEED])
+        return value
+    
+    def person_follow(self):
+        """
+        Based on the person global_detection, we move the camera pan and the wheels
+        """
+        cmd_vel_obj = Twist()
+
+        if self.person_found:
+            x_val = self.global_detection.x
+            y_val = self.global_detection.y
+
+            # delta_x > 0 , have to turn right, delta_x = 0 centered, delta_x < 0 turn left
+            delta_x =  x_val - self.POS_CENTER
+
+            speed = convert_pixel_to_speed(pixel_delta=delta_x)
+            rospy.lognfo("Speed Delta Int="+str(speed))
+
+            cmd_vel_obj.angular.z = speed
+            self.cmd_vel_pub.publish(cmd_vel_obj)
+
+
+        else:
+            rospy.logwarn("You need a person to follow, find it!")
+
 
 
 
