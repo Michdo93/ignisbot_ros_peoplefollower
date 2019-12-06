@@ -124,7 +124,7 @@ class IgnisPoepleFollower(object):
                 delta_x =  x_val - self.POS_CENTER
 
                 speed = self.convert_pixel_to_speed(pixel_delta=delta_x)
-                rospy.lognfo("Person Follow, Speed Delta Int="+str(speed))
+                rospy.loginfo("Person Follow, Speed Delta Int="+str(speed))
 
                 cmd_vel_obj.angular.z = speed
                 self.cmd_vel_pub.publish(cmd_vel_obj)
