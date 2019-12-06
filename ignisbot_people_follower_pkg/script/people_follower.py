@@ -14,6 +14,8 @@ class IgnisPoepleFollower(object):
 
     def __init__(self):
 
+        self.person_found = False
+
         # This is based on the peopletracker image pixel size 224x224
         self.MAX_POS = 224
         self.POS_CENTER = self.MAX_POS / 2
