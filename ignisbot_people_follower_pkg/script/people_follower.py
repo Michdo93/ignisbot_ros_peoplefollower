@@ -138,7 +138,7 @@ class IgnisPoepleFollower(object):
                 # ---------------------
                 delta_y =  self.POS_CENTER - y_val
 
-                linear_speed = self.convert_pixel_to_speed(pixel_delta=delta_x)
+                linear_speed = self.convert_pixel_to_speed(pixel_delta=delta_y)
                 rospy.loginfo("Person Follow, L-Speed Delta Int="+str(linear_speed))
 
                 # We multiply it to magnify the speed, originals are too low.
