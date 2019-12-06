@@ -9,6 +9,11 @@ from openpose_ros_msgs.msg import PersonDetection, BodypartDetection
 class IgnisPoepleFollower(object):
 
     def __init__(self):
+        self.not_found_counter = 0
+        self.found_counter = 0
+        # Times you need to detect a person or not detect to change state
+        self.delta_counter = 5
+
         self.common_rate = rospy.Rate(5)
         self.global_detection_topic = '/ignis_peopletracker_ros/global_detection'
         self._check_global_detection_ready()
@@ -30,7 +35,34 @@ class IgnisPoepleFollower(object):
         self.person_found = self.check_person_found(self.global_detection)
     
     def check_person_found(self, bodypart_msg):
-        return bodypart_msg.x != 0 or bodypart_msg.y != 0        
+
+        if bodypart_msg.x != 0 or bodypart_msg.y != 0:
+            if self.not_found_counter > 0
+                self.not_found_counter -= 1            
+            self.found_counter += 1
+            # To avoid value getting too big
+            if self.found_counter > self.delta_counter:
+                self.found_counter = self.delta_counter 
+        else:            
+            self.not_found_counter += 1
+            # To avoid value getting too big
+            if self.not_found_counter > self.delta_counter:
+                self.not_found_counter = self.delta_counter 
+
+            if self.found_counter > 0
+                self.found_counter -= 1
+        
+        if self.found_counter >= self.delta_counter:
+            self.not_found_counter = 0
+            self.person_found = True
+            rospy.logwarn("Person FOUND!")
+        elif self.not_found_counter >= self.delta_counter:
+            self.found_counter = 0
+            self.person_found = False
+            rospy.logwarn("PersonLost")
+        else:
+            rospy.logwarn("No Person change")
+       
 
     def global_persondetection_callback(self, msg):
         """
@@ -39,7 +71,7 @@ class IgnisPoepleFollower(object):
         Its the person detection equivalent to blobs.
         """
         self.global_detection = msg        
-        self.person_found = self.check_person_found(self.global_detection)
+        self.check_person_found(self.global_detection)
         
 
     def person_search(self):
