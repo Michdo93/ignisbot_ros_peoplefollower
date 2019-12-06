@@ -75,7 +75,7 @@ class IgnisPoepleFollower(object):
                 state_obj = Float64()
                 state_obj.data = 0.0
                 self.state_pub.publish(state_obj)
-                self.pan_camera_pid_control = rospy.wait_for_message(self.control_effort_topic, Float64, timeout=1.0)
+                self.pan_camera_pid_control = rospy.wait_for_message(self.control_effort_topic, Float64, timeout=10.0)
                 rospy.logdebug("Current "+self.control_effort_topic+" READY=>")
 
             except Exception as e:
