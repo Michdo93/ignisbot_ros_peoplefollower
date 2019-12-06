@@ -123,7 +123,7 @@ class IgnisPoepleFollower(object):
                 # delta_x > 0 , have to turn right, delta_x = 0 centered, delta_x < 0 turn left
                 delta_x =  x_val - self.POS_CENTER
 
-                speed = convert_pixel_to_speed(pixel_delta=delta_x)
+                speed = self.convert_pixel_to_speed(pixel_delta=delta_x)
                 rospy.lognfo("Person Follow, Speed Delta Int="+str(speed))
 
                 cmd_vel_obj.angular.z = speed
