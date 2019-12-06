@@ -51,6 +51,15 @@ class IgnisPoepleFollower(object):
         # Camera PID setup
         self.setpoint_pub = rospy.Publisher("/setpoint", Float64, queue_size=1)
         self.state_pub = rospy.Publisher("/state", Float64, queue_size=1)
+
+        setpoint_obj = Float64()
+        setpoint_obj.data = 0.0
+        self.setpoint_pub.publish(setpoint_obj)
+
+        state_obj = Float64()
+        state_obj.data = 0.0
+        self.state_pub.publish(state_obj)
+
         self.control_effort_topic = "/control_effort"
         self._check_control_effort_ready()
         rospy.Subscriber(self.control_effort_topic, Float64, self.control_effort_callback)
