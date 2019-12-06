@@ -50,15 +50,7 @@ class IgnisPoepleFollower(object):
 
         # Camera PID setup
         self.setpoint_pub = rospy.Publisher("/setpoint", Float64, queue_size=1)
-        self.state_pub = rospy.Publisher("/state", Float64, queue_size=1)
-
-        setpoint_obj = Float64()
-        setpoint_obj.data = 0.0
-        self.setpoint_pub.publish(setpoint_obj)
-
-        state_obj = Float64()
-        state_obj.data = 0.0
-        self.state_pub.publish(state_obj)
+        self.state_pub = rospy.Publisher("/state", Float64, queue_size=1)        
 
         self.control_effort_topic = "/control_effort"
         self._check_control_effort_ready()
@@ -76,6 +68,13 @@ class IgnisPoepleFollower(object):
         rospy.logdebug("Waiting for "+self.control_effort_topic+" to be READY...")
         while self.pan_camera_pid_control is None and not rospy.is_shutdown():
             try:
+                setpoint_obj = Float64()
+                setpoint_obj.data = 0.0
+                self.setpoint_pub.publish(setpoint_obj)
+
+                state_obj = Float64()
+                state_obj.data = 0.0
+                self.state_pub.publish(state_obj)
                 self.pan_camera_pid_control = rospy.wait_for_message(self.control_effort_topic, Float64, timeout=1.0)
                 rospy.logdebug("Current "+self.control_effort_topic+" READY=>")
 
