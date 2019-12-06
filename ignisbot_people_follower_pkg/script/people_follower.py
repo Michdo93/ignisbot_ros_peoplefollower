@@ -60,7 +60,7 @@ class IgnisPoepleFollower(object):
         rospy.Subscriber(self.control_effort_topic, Float64, self.control_effort_callback)
 
     def control_effort_callback(self, msg):
-        self.pan_camera_pid_control = msg.data
+        self.pan_camera_pid_control = msg
         rospy.loginfo(str(self.pan_camera_pid_control))
     
     def get_pan_control_value(self):
