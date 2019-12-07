@@ -326,6 +326,18 @@ class IgnisPoepleTracker(object):
 
 if __name__ == "__main__":
     rospy.init_node("peopletracker_test_note", log_level=rospy.INFO)
-    pt_object = IgnisPoepleTracker(plot_images=False)
+    if len(sys.argv) < 5:
+        print("usage: peopletracker.py do_benchmark device_to_use csi_camera plot_images")
+    else:
+        do_benchmark = (sys.argv[1] == "true")
+        # cpu or cuda
+        device_to_use = sys.argv[2]
+        csi_camera = (sys.argv[3] == "true")
+        plot_images = (sys.argv[4] == "true")
+
+    pt_object = IgnisPoepleTracker(do_benchmark=do_benchmark,
+                                    device_to_use=device_to_use,
+                                    csi_camera=csi_camera,
+                                    plot_images=plot_images)
     pt_object.start_peopletracker()
     print("Exiting script...")
