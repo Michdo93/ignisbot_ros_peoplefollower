@@ -181,7 +181,9 @@ class IgnisPoepleFollower(object):
         """
         Based on the person global_detection, we move the camera pan and the wheels
         """
-        
+        pan_angle = 0.0
+        self.move_camera_pan(pan_angle)
+
 
         while self.person_found and not rospy.is_shutdown():
             x_val = self.global_detection.x
@@ -230,7 +232,9 @@ class IgnisPoepleFollower(object):
                     self.pid_object.state_update(value=delta_nose_y)
                     pitch_angle_pid = self.pid_object.get_control_effort()
 
-                    self.move_camera_pan(pitch_angle_pid)
+                    pan_angle += pitch_angle_pid / 10.0
+
+                    self.move_camera_pan(pan_angle)
                 else:
                     rospy.logwarn("Nose NOT FOUND")
 
