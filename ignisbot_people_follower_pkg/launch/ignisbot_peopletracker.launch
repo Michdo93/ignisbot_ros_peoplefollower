@@ -6,7 +6,7 @@
     <arg name="do_benchmark" default="false" />
     <arg name="device_to_use" default="cuda" />
     <arg name="csi_camera" default="true" />
-    <arg name="plot_images" default="true" />
+    <arg name="plot_images" default="false" />
 
     <node   name="ignis_peopletracker_node"
             pkg="ignisbot_people_follower_pkg"
