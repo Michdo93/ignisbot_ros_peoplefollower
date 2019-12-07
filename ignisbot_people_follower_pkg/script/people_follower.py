@@ -10,6 +10,9 @@ from openpose_ros_msgs.msg import PersonDetection, BodypartDetection
 
 from numpy import interp
 
+# PID control
+from pid_control import PID
+
 class IgnisPoepleFollower(object):
 
     def __init__(self):
@@ -51,42 +54,10 @@ class IgnisPoepleFollower(object):
         self.move_camera_pan(-0.1)
 
         # Camera PID setup
-        self.setpoint_pub = rospy.Publisher("/setpoint", Float64, queue_size=1)
-        self.state_pub = rospy.Publisher("/state", Float64, queue_size=1)        
+        self.pid_object = PID(init_setPoint_value=0.0, init_state=0.0)        
+        pitch_angle_pid = self.pid_object.get_control_effort()
+        rospy.logwarn("INIT pitch_angle_pid===>"+str(pitch_angle_pid))
 
-        self.control_effort_topic = "/control_effort"
-        #self._check_control_effort_ready()
-        self.pan_camera_pid_control = Float64()
-        rospy.Subscriber(self.control_effort_topic, Float64, self.control_effort_callback)
-
-    def control_effort_callback(self, msg):
-        self.pan_camera_pid_control = msg
-        rospy.loginfo(str(self.pan_camera_pid_control))
-    
-    def get_pan_control_value(self):
-        return self.pan_camera_pid_control.data
-
-    
-    def _check_control_effort_ready(self):
-        self.pan_camera_pid_control = None
-        rospy.logdebug("Waiting for "+self.control_effort_topic+" to be READY...")
-        while self.pan_camera_pid_control is None and not rospy.is_shutdown():
-            try:
-                setpoint_obj = Float64()
-                setpoint_obj.data = 0.0
-                self.setpoint_pub.publish(setpoint_obj)
-
-                state_obj = Float64()
-                state_obj.data = 0.0
-                self.state_pub.publish(state_obj)
-                self.pan_camera_pid_control = rospy.wait_for_message(self.control_effort_topic, Float64, timeout=1.0)
-                rospy.logdebug("Current "+self.control_effort_topic+" READY=>")
-
-            except Exception as e:
-                print(e)
-                rospy.logerr("Current "+self.control_effort_topic+" not ready yet, retrying...")
-
-    
     def _check_global_detection_ready(self):
         self.global_detection = None
         rospy.logdebug("Waiting for "+self.global_detection_topic+" to be READY...")
@@ -256,15 +227,9 @@ class IgnisPoepleFollower(object):
                     #pitch_angle_rad = self.convert_pixel_to_angle(pixel_delta=delta_nose_y)
                     #rospy.logwarn("Nose angle="+str(pitch_angle_rad))
 
-                    setpoint_obj = Float64()
-                    setpoint_obj.data = 0.0
-                    self.setpoint_pub.publish(setpoint_obj)
+                    self.pid_object.state_update(value=delta_nose_y)
+                    pitch_angle_pid = self.pid_object.get_control_effort()
 
-                    state_obj = Float64()
-                    state_obj.data = delta_nose_y
-                    self.state_pub.publish(state_obj)
-
-                    pitch_angle_pid = self.get_pan_control_value()
                     self.move_camera_pan(pitch_angle_pid)
                 else:
                     rospy.logwarn("Nose NOT FOUND")
