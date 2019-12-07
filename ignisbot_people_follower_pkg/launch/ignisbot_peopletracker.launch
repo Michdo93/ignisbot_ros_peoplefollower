@@ -13,7 +13,7 @@
             type="peopletracker.py"
             respawn="false"
             output="screen"
-            args="$(arg speak_active) $(arg speak_active) $(arg speak_active) $(arg speak_active)">
+            args="$(arg do_benchmark) $(arg device_to_use) $(arg csi_camera) $(arg plot_images)">
     </node>
 
 </launch>
