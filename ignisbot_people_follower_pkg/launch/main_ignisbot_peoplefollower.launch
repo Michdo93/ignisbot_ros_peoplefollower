@@ -2,7 +2,7 @@
 
 <launch>
     <include file="$(find ignisbot_people_follower_pkg)/launch/ignisbot_peopletracker.launch"/>
-    <include file="$(find ignisbot_people_follower_pkg)/launch/ignisbot_peoplefollower.launch"/>
+    <include file="$(find ignisbot_people_follower_pkg)/launch/ignisbot_people_follower.launch"/>
     <include file="$(find ignisbot_people_follower_pkg)/launch/camera_pid_start.launch"/>
     <include file="$(find ignisbot_move_pkg)/launch/ignis_real_drivers.launch"/>
 
