@@ -13,6 +13,7 @@ from numpy import interp
 # PID control
 # TODO: Make the PID faster
 #from pid_control import PID
+from tail_wag_pub import TailPubWag
 
 class IgnisPoepleFollower(object):
 
@@ -55,7 +56,7 @@ class IgnisPoepleFollower(object):
 
         # Movement Topics publishers
         self.camera_tilt_pub = rospy.Publisher("/jetdog/camera_tilt_joint_position_controller/command", Float64, queue_size=1)
-        self.tail_wag_pub = rospy.Publisher("/ignisbot/tailwag_freq", Float64, queue_size=1)
+        self.tail_wag_obj = TailPubWag()
         self.cmd_vel_pub = rospy.Publisher("/cmd_vel", Twist, queue_size=1)
 
         # We set Robot to start searching
@@ -234,11 +235,9 @@ class IgnisPoepleFollower(object):
             tail_wag_frequency = 0.0
         
 
-        tail_wag_msg = Float64()
-        tail_wag_msg.data = tail_wag_frequency
         rospy.logdebug("EyeDist="+str(pixel_dist_eyes))
-        rospy.logdebug("TailWagFreq="+str(tail_wag_msg.data))
-        self.tail_wag_pub.publish(tail_wag_msg)
+        rospy.logdebug("TailWagFreq="+str(tail_wag_frequency))
+        self.tail_wag_obj.tail_hz_update(hz_value=tail_wag_frequency)
 
 
     def person_follow(self):
