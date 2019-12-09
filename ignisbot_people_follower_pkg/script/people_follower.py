@@ -197,6 +197,27 @@ class IgnisPoepleFollower(object):
 
         return pan_increment
 
+    def pubish_tail_wag_based_on_eyes(self):
+        """
+        Using the distance of between the two eyes , we make the tail wag proportional
+        The bigger the distance the closer the person is to the robot and therefore 
+        the tail wag should be faster
+        """
+        x_eyes = self.poses_keypoints.left_eye.x - self.poses_keypoints.right_eye.x
+        y_eyes = self.poses_keypoints.left_eye.y - self.poses_keypoints.right_eye.y
+
+        if x_eyes != 0.0 or y_eyes != 0.0:
+            x_eyes_2 = math.pow(x_eyes,2)
+            y_eyes_2 = math.pow(y_eyes,2)
+            pixel_dist_eyes = math.sqrt(x_eyes_2 + y_eyes_2)
+        else:
+            # We arent detecting the eyes
+            pixel_dist_eyes = 0.0
+
+        tail_wag_msg = Float64()
+        tail_wag_msg.data = pixel_dist_eyes
+        rospy.logdebug("EyeDist="+str(tail_wag_msg.data))
+        #self.tail_wag_pub.publish(tail_wag_msg)
 
 
     def person_follow(self):
@@ -258,9 +279,11 @@ class IgnisPoepleFollower(object):
                     #pan_angle -= pitch_angle_pid / 10.0
                     pan_increment = self.get_pan_increment(delta_nose_y=delta_nose_y, nominal_incr = 0.06, delta_percentage = 0.25)
                     pan_angle += pan_increment
-                    rospy.logwarn("Start Move Camera...")
                     self.move_camera_pan(pan_angle)
-                    rospy.logwarn("Start Move Camera...END")
+
+                    # We publish the tail hz based on eye distance
+                    self.pubish_tail_wag_based_on_eyes()
+
                 else:
                     rospy.logwarn("Nose NOT FOUND")
 
@@ -269,9 +292,7 @@ class IgnisPoepleFollower(object):
                 rospy.logwarn("You need a person to follow, find it!")
                 self.move_cmd_vel(linear=0.0,angular=0.0)
             
-            rospy.logwarn("WAIT...START")
             self.common_rate.sleep()
-            rospy.logwarn("WAIT...END")
 
 
         
@@ -284,6 +305,6 @@ class IgnisPoepleFollower(object):
 
 
 if __name__ == "__main__":
-    rospy.init_node("peoplet_follower_test_node", log_level=rospy.FATAL)
+    rospy.init_node("peoplet_follower_test_node", log_level=rospy.DEBUG)
     pf_object = IgnisPoepleFollower()
     pf_object.start_follow_person_loop()
