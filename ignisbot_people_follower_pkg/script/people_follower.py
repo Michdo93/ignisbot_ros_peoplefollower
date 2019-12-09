@@ -192,7 +192,7 @@ class IgnisPoepleFollower(object):
             pan_increment = nominal_incr
         elif delta_nose_y < (-1 * activation_gap):
             pan_increment = -1*nominal_incr
-        else: delta_nose_y > activation_gap:
+        else:
             pan_increment = 0.0
 
         return pan_increment
