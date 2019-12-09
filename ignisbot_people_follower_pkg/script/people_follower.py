@@ -311,6 +311,7 @@ class IgnisPoepleFollower(object):
             else:
                 rospy.logwarn("You need a person to follow, find it!")
                 self.move_cmd_vel(linear=0.0,angular=0.0)
+                self.pubish_tail_wag_based_on_eyes()
             
             self.common_rate.sleep()
 
