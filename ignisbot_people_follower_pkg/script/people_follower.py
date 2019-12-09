@@ -240,12 +240,14 @@ class IgnisPoepleFollower(object):
                 tail_wag_frequency = self.TAIL_WAG_RANGES["max"]
             else:
                 rospy.logerr("This should happen in pubish_tail_wag_based_on_eyes ")
+            
+            rospy.logdebug("EyeDist="+str(pixel_dist_eyes))
+
         else:
             rospy.logwarn("Both eyes were not detected!")
-            tail_wag_frequency = 0.0
-        
+            tail_wag_frequency = 0.0       
 
-        rospy.logdebug("EyeDist="+str(pixel_dist_eyes))
+        
         #rospy.logdebug("TailWagFreq="+str(tail_wag_frequency))
         self.tail_wag_obj.tail_hz_update(hz_value=tail_wag_frequency)
 
