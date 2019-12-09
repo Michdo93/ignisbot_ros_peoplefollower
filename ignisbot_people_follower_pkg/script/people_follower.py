@@ -37,7 +37,7 @@ class IgnisPoepleFollower(object):
         self.CAMERA_PITCH_SIM_RANGES = {"max":0.86,
                                         "min":-1.21}
 
-        self.common_rate = rospy.Rate(5)
+        self.common_rate = rospy.Rate(20)
         self.global_detection_topic = '/ignis_peopletracker_ros/global_detection'
         self._check_global_detection_ready()
         rospy.Subscriber(self.global_detection_topic, BodypartDetection, self.global_persondetection_callback)
@@ -258,8 +258,9 @@ class IgnisPoepleFollower(object):
                     #pan_angle -= pitch_angle_pid / 10.0
                     pan_increment = self.get_pan_increment(delta_nose_y=delta_nose_y, nominal_incr = 0.05, delta_percentage = 0.25)
                     pan_angle += pan_increment
-
+                    rospy.logwarn("Start Move Camera...")
                     self.move_camera_pan(pan_angle)
+                    rospy.logwarn("Start Move Camera...END")
                 else:
                     rospy.logwarn("Nose NOT FOUND")
 
@@ -268,7 +269,9 @@ class IgnisPoepleFollower(object):
                 rospy.logwarn("You need a person to follow, find it!")
                 self.move_cmd_vel(linear=0.0,angular=0.0)
             
+            rospy.logwarn("WAIT...START")
             self.common_rate.sleep()
+            rospy.logwarn("WAIT...END")
 
 
         
