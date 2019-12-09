@@ -310,7 +310,7 @@ class IgnisPoepleFollower(object):
             #self.move_cmd_vel(linear=linear_speed,angular=0.0)        
 
 
-    def distance_between_two_parts(self, part1, part2)
+    def distance_between_two_parts(self, part1, part2):
 
         # If both x and y are zero, that enas there is NO detection. Although 0 value is realy rare
         part1_detected = part1.x != 0 or part1.y != 0
