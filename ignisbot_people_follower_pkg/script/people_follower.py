@@ -256,7 +256,7 @@ class IgnisPoepleFollower(object):
                     #pitch_angle_pid = self.pid_object.get_control_effort()
                     # We sustract because the control signal is inverted
                     #pan_angle -= pitch_angle_pid / 10.0
-                    pan_increment = self.get_pan_increment(self,delta_nose_y, nominal_incr = 0.05, delta_percentage = 0.25)
+                    pan_increment = self.get_pan_increment(delta_nose_y=delta_nose_y, nominal_incr = 0.05, delta_percentage = 0.25)
                     pan_angle += pan_increment
 
                     self.move_camera_pan(pan_angle)
