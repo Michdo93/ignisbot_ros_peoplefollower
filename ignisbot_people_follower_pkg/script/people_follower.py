@@ -11,7 +11,8 @@ from openpose_ros_msgs.msg import PersonDetection, BodypartDetection
 from numpy import interp
 
 # PID control
-from pid_control import PID
+# TODO: Make the PID faster
+#from pid_control import PID
 
 class IgnisPoepleFollower(object):
 
@@ -177,6 +178,27 @@ class IgnisPoepleFollower(object):
         pan_angle_obj.data= angle
         self.camera_tilt_pub.publish(pan_angle_obj)
     
+
+    def get_pan_increment(self,delta_nose_y, nominal_incr = 0.05, delta_percentage = 0.25):
+        """
+        Given a Delta Pixel of nose position respect the center of image
+        we decide if we increment, decremet or dont change the camera pan angle.
+        nominal_incr: increment of angle in radians
+        """
+        activation_gap = 0.25 * self.POS_CENTER
+
+        pan_increment = 0.0
+        if delta_nose_y > activation_gap:
+            pan_increment = nominal_incr
+        elif delta_nose_y < (-1 * activation_gap):
+            pan_increment = -1*nominal_incr
+        else: delta_nose_y > activation_gap:
+            pan_increment = 0.0
+
+        return pan_increment
+
+
+
     def person_follow(self):
         """
         Based on the person global_detection, we move the camera pan and the wheels
@@ -229,11 +251,13 @@ class IgnisPoepleFollower(object):
                     #pitch_angle_rad = self.convert_pixel_to_angle(pixel_delta=delta_nose_y)
                     #rospy.logwarn("Nose angle="+str(pitch_angle_rad))
 
-                    self.pid_object.state_update(value=delta_nose_y)
-                    pitch_angle_pid = self.pid_object.get_control_effort()
-
+                    # Make it faster
+                    #self.pid_object.state_update(value=delta_nose_y)
+                    #pitch_angle_pid = self.pid_object.get_control_effort()
                     # We sustract because the control signal is inverted
-                    pan_angle -= pitch_angle_pid / 10.0
+                    #pan_angle -= pitch_angle_pid / 10.0
+                    pan_increment = self.get_pan_increment(self,delta_nose_y, nominal_incr = 0.05, delta_percentage = 0.25)
+                    pan_angle += pan_increment
 
                     self.move_camera_pan(pan_angle)
                 else:
