@@ -213,29 +213,35 @@ class IgnisPoepleFollower(object):
         the tail wag should be faster
         """
 
-        rospy.logdebug(str(self.poses_keypoints.left_eye)+","+str(self.poses_keypoints.right_eye))
+        # If both x and y are zero, that enas there is NO detection. Although 0 value is realy rare
+        right_eye_detected = self.poses_keypoints.right_eye.x != 0 or self.poses_keypoints.right_eye.y != 0
+        left_eye_detected = self.poses_keypoints.left_eye.x != 0 or self.poses_keypoints.left_eye.y != 0
+        both_eyes_detected = right_eye_detected and left_eye_detected
+        rospy.logdebug("RE="+str(right_eye_detected)+",LE="+str(left_eye_detected))
 
-        x_eyes = self.poses_keypoints.left_eye.x - self.poses_keypoints.right_eye.x
-        y_eyes = self.poses_keypoints.left_eye.y - self.poses_keypoints.right_eye.y
+        if both_eyes_detected:
+            #rospy.logdebug(str(self.poses_keypoints.left_eye)+","+str(self.poses_keypoints.right_eye))
 
-        if x_eyes != 0.0 or y_eyes != 0.0:
+            x_eyes = self.poses_keypoints.left_eye.x - self.poses_keypoints.right_eye.x
+            y_eyes = self.poses_keypoints.left_eye.y - self.poses_keypoints.right_eye.y
+
             x_eyes_2 = math.pow(x_eyes,2)
             y_eyes_2 = math.pow(y_eyes,2)
             pixel_dist_eyes = math.sqrt(x_eyes_2 + y_eyes_2)
-        else:
-            # We arent detecting the eyes
-            pixel_dist_eyes = 0.0
 
 
-        # Generate tail wag frequency based on eye distance
-        if pixel_dist_eyes < self.EYE_DIST_RANGES["min"] and pixel_dist_eyes > 0.0:
-            tail_wag_frequency = self.TAIL_WAG_RANGES["min"]
-        elif pixel_dist_eyes >= self.EYE_DIST_RANGES["min"] and pixel_dist_eyes < self.EYE_DIST_RANGES["max"]:
-            tail_wag_frequency = interp(pixel_dist_eyes,[self.EYE_DIST_RANGES["min"],self.EYE_DIST_RANGES["max"]], [self.TAIL_WAG_RANGES["min"],self.TAIL_WAG_RANGES["max"]])
-        elif pixel_dist_eyes >= self.EYE_DIST_RANGES["max"]:
-            tail_wag_frequency = self.TAIL_WAG_RANGES["max"]
+
+            # Generate tail wag frequency based on eye distance
+            if pixel_dist_eyes < self.EYE_DIST_RANGES["min"] and pixel_dist_eyes > 0.0:
+                tail_wag_frequency = self.TAIL_WAG_RANGES["min"]
+            elif pixel_dist_eyes >= self.EYE_DIST_RANGES["min"] and pixel_dist_eyes < self.EYE_DIST_RANGES["max"]:
+                tail_wag_frequency = interp(pixel_dist_eyes,[self.EYE_DIST_RANGES["min"],self.EYE_DIST_RANGES["max"]], [self.TAIL_WAG_RANGES["min"],self.TAIL_WAG_RANGES["max"]])
+            elif pixel_dist_eyes >= self.EYE_DIST_RANGES["max"]:
+                tail_wag_frequency = self.TAIL_WAG_RANGES["max"]
+            else:
+                rospy.logerr("This should happen in pubish_tail_wag_based_on_eyes ")
         else:
-            # Its 0.0
+            rospy.logwarn("Both eyes were not detected!")
             tail_wag_frequency = 0.0
         
 
