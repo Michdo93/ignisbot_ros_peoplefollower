@@ -8,7 +8,7 @@ class TailPubWag(object):
 
     def __init__(self):
         self._tail_wag_hz_data = Float64()
-        self._tail_wag_hz_data.date = 0.0
+        self._tail_wag_hz_data.data = 0.0
         self._tail_wag_pub_name = "/ignisbot/tailwag_freq"
         self._check_tail_wag_pub_connection()
         self.tail_wag_pub = rospy.Publisher(self._tail_wag_pub_name, Float64, queue_size=1)       
@@ -26,7 +26,7 @@ class TailPubWag(object):
         rospy.logdebug("tail_wag_pub Publisher Connected")
     
     def tail_hz_update(self, hz_value):
-        self._tail_wag_hz_data.date = hz_value
+        self._tail_wag_hz_data.data = hz_value
         self.tail_wag_pub.publish(self._tail_wag_hz_data)
 
     def start_loop(self):
