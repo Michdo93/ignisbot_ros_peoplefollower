@@ -151,6 +151,7 @@ class IgnisPoepleFollower(object):
     def person_search(self):
         rospy.logwarn("Starting PersonSearch...")
         self.move_cmd_vel(linear=0.0,angular=0.0)
+        self.tail_wag_obj.tail_hz_update(hz_value=0.0)
 
         while not self.person_found and not rospy.is_shutdown():
             self.common_rate.sleep()
@@ -211,6 +212,9 @@ class IgnisPoepleFollower(object):
         The bigger the distance the closer the person is to the robot and therefore 
         the tail wag should be faster
         """
+
+        rospy.logdebug(str(self.poses_keypoints.left_eye)+","+str(self.poses_keypoints.right_eye))
+
         x_eyes = self.poses_keypoints.left_eye.x - self.poses_keypoints.right_eye.x
         y_eyes = self.poses_keypoints.left_eye.y - self.poses_keypoints.right_eye.y
 
@@ -236,7 +240,7 @@ class IgnisPoepleFollower(object):
         
 
         rospy.logdebug("EyeDist="+str(pixel_dist_eyes))
-        rospy.logdebug("TailWagFreq="+str(tail_wag_frequency))
+        #rospy.logdebug("TailWagFreq="+str(tail_wag_frequency))
         self.tail_wag_obj.tail_hz_update(hz_value=tail_wag_frequency)
 
 
@@ -311,7 +315,7 @@ class IgnisPoepleFollower(object):
             else:
                 rospy.logwarn("You need a person to follow, find it!")
                 self.move_cmd_vel(linear=0.0,angular=0.0)
-                self.pubish_tail_wag_based_on_eyes()
+                self.tail_wag_obj.tail_hz_update(hz_value=0.0)
             
             self.common_rate.sleep()
 
