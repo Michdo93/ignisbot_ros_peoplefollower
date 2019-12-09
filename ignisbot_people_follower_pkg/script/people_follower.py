@@ -40,7 +40,7 @@ class IgnisPoepleFollower(object):
         # Eye distance range of detection
         self.EYE_DIST_RANGES = {"max":20.0,
                                 "min":6.0}
-        self.TAIL_WAG_RANGES = {"max":10.0,
+        self.TAIL_WAG_RANGES = {"max":5.0,
                                 "min":0.5}
 
 
@@ -235,9 +235,10 @@ class IgnisPoepleFollower(object):
         
 
         tail_wag_msg = Float64()
-        tail_wag_msg.data = pixel_dist_eyes
-        rospy.logdebug("EyeDist="+str(tail_wag_msg.data))
-        #self.tail_wag_pub.publish(tail_wag_msg)
+        tail_wag_msg.data = tail_wag_frequency
+        rospy.logdebug("EyeDist="+str(pixel_dist_eyes))
+        rospy.logdebug("TailWagFreq="+str(tail_wag_msg.data))
+        self.tail_wag_pub.publish(tail_wag_msg)
 
 
     def person_follow(self):
