@@ -41,7 +41,7 @@ class IgnisPoepleFollower(object):
         # Eye distance range of detection
         self.EYE_DIST_RANGES = {"max":20.0,
                                 "min":6.0}
-        self.TAIL_WAG_RANGES = {"max":5.0,
+        self.TAIL_WAG_RANGES = {"max":8.0,
                                 "min":0.5}
 
 
