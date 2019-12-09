@@ -33,7 +33,7 @@ class TailPubWag(object):
         # To avoid overflow we use rate
         rate = rospy.Rate(10)
         while not rospy.is_shutdown():
-            self.tail_wag_pub.publish(hz_value=3.0)
+            self.tail_hz_update(hz_value=3.0)
             rate.sleep()
 
 if __name__ == "__main__":
