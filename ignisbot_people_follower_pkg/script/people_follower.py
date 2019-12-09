@@ -37,6 +37,7 @@ class IgnisPoepleFollower(object):
         # Camera Pan related values:
         self.CAMERA_PITCH_SIM_RANGES = {"max":0.86,
                                         "min":-1.21}
+        self.pan_angle = 0.0
 
         # Eye distance range of detection
         self.EYE_DIST_RANGES = {"max":20.0,
@@ -256,8 +257,7 @@ class IgnisPoepleFollower(object):
         """
         Based on the person global_detection, we move the camera pan and the wheels
         """
-        pan_angle = 0.0
-        self.move_camera_pan(pan_angle)
+        self.move_camera_pan(self.pan_angle)
 
 
         while self.person_found and not rospy.is_shutdown():
@@ -308,10 +308,10 @@ class IgnisPoepleFollower(object):
                     #self.pid_object.state_update(value=delta_nose_y)
                     #pitch_angle_pid = self.pid_object.get_control_effort()
                     # We sustract because the control signal is inverted
-                    #pan_angle -= pitch_angle_pid / 10.0
+                    #self.pan_angle -= pitch_angle_pid / 10.0
                     pan_increment = self.get_pan_increment(delta_nose_y=delta_nose_y, nominal_incr = 0.06, delta_percentage = 0.25)
-                    pan_angle += pan_increment
-                    self.move_camera_pan(pan_angle)
+                    self.pan_angle += pan_increment
+                    self.move_camera_pan(self.pan_angle)
 
                     # We publish the tail hz based on eye distance
                     self.pubish_tail_wag_based_on_eyes()
