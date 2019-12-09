@@ -316,7 +316,7 @@ class IgnisPoepleFollower(object):
         part1_detected = part1.x != 0 or part1.y != 0
         part2_detected = part2.x != 0 or part2.y != 0
         both_parts_detected = part1_detected and part2_detected
-        rospy.logdebug("P1"="+str(part1_detected)+",P2="+str(part2_detected))
+        rospy.logdebug("P1"="+str(part1_detected)+",P2="+str(part2_detected)")
 
         x_part = part1.x - part2.x
         y_part = part1.y - part2.y
