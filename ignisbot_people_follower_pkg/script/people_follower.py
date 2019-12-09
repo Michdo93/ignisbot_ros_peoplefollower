@@ -37,7 +37,7 @@ class IgnisPoepleFollower(object):
         self.CAMERA_PITCH_SIM_RANGES = {"max":0.86,
                                         "min":-1.21}
 
-        self.common_rate = rospy.Rate(20)
+        self.common_rate = rospy.Rate(10)
         self.global_detection_topic = '/ignis_peopletracker_ros/global_detection'
         self._check_global_detection_ready()
         rospy.Subscriber(self.global_detection_topic, BodypartDetection, self.global_persondetection_callback)
@@ -284,6 +284,6 @@ class IgnisPoepleFollower(object):
 
 
 if __name__ == "__main__":
-    rospy.init_node("peoplet_follower_test_node", log_level=rospy.DEBUG)
+    rospy.init_node("peoplet_follower_test_node", log_level=rospy.FATAL)
     pf_object = IgnisPoepleFollower()
     pf_object.start_follow_person_loop()
