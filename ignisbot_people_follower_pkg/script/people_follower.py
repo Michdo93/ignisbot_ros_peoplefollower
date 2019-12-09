@@ -37,7 +37,7 @@ class IgnisPoepleFollower(object):
         self.CAMERA_PITCH_SIM_RANGES = {"max":0.86,
                                         "min":-1.21}
 
-        self.common_rate = rospy.Rate(20)
+        self.common_rate = rospy.Rate(10)
         self.global_detection_topic = '/ignis_peopletracker_ros/global_detection'
         self._check_global_detection_ready()
         rospy.Subscriber(self.global_detection_topic, BodypartDetection, self.global_persondetection_callback)
