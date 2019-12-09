@@ -55,9 +55,9 @@ class IgnisPoepleFollower(object):
         self.move_camera_pan(-0.1)
 
         # Camera PID setup
-        self.pid_object = PID(init_setPoint_value=0.0, init_state=0.0)        
-        pitch_angle_pid = self.pid_object.get_control_effort()
-        rospy.logwarn("INIT pitch_angle_pid===>"+str(pitch_angle_pid))
+        #self.pid_object = PID(init_setPoint_value=0.0, init_state=0.0)        
+        #pitch_angle_pid = self.pid_object.get_control_effort()
+        #rospy.logwarn("INIT pitch_angle_pid===>"+str(pitch_angle_pid))
 
     def _check_global_detection_ready(self):
         self.global_detection = None
