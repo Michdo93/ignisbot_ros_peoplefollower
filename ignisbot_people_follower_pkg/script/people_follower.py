@@ -284,6 +284,6 @@ class IgnisPoepleFollower(object):
 
 
 if __name__ == "__main__":
-    rospy.init_node("peoplet_follower_test_node", log_level=rospy.DEBUG)
+    rospy.init_node("peoplet_follower_test_node", log_level=rospy.FATAL)
     pf_object = IgnisPoepleFollower()
     pf_object.start_follow_person_loop()
