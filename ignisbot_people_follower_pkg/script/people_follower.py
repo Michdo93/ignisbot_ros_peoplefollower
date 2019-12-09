@@ -298,7 +298,7 @@ class IgnisPoepleFollower(object):
             if dist_sholders < self.SHOULDER_RANGES["max"] and pixel_dist_eyes > 0.0:
                 # Move forward to the person
                 linear_speed = self.MOVE_SPEED
-            elif dist_sholders >= self.SHOULDER_RANGES["middle"] dist_sholders < self.SHOULDER_RANGES["max"]:
+            elif dist_sholders >= self.SHOULDER_RANGES["middle"] and dist_sholders < self.SHOULDER_RANGES["max"]:
                 linear_speed = 0.0
             elif dist_sholders >= self.SHOULDER_RANGES["max"]:
                 linear_speed = -1 * self.MOVE_SPEED
