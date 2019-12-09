@@ -47,7 +47,7 @@ class IgnisPoepleFollower(object):
 
         # Shoulder dist
         self.SHOULDER_RANGES = {"max":30.0,
-                                "middle": 15.0
+                                "middle": 15.0,
                                 "min":3.0}
 
 
