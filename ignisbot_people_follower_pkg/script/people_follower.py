@@ -37,6 +37,13 @@ class IgnisPoepleFollower(object):
         self.CAMERA_PITCH_SIM_RANGES = {"max":0.86,
                                         "min":-1.21}
 
+        # Eye distance range of detection
+        self.EYE_DIST_RANGES = {"max":20.0,
+                                "min":6.0}
+        self.TAIL_WAG_RANGES = {"max":10.0,
+                                "min":0.5}
+
+
         self.common_rate = rospy.Rate(10)
         self.global_detection_topic = '/ignis_peopletracker_ros/global_detection'
         self._check_global_detection_ready()
@@ -213,6 +220,19 @@ class IgnisPoepleFollower(object):
         else:
             # We arent detecting the eyes
             pixel_dist_eyes = 0.0
+
+
+        # Generate tail wag frequency based on eye distance
+        if pixel_dist_eyes < self.EYE_DIST_RANGES["min"] and pixel_dist_eyes > 0.0:
+            tail_wag_frequency = self.TAIL_WAG_RANGES["min"]
+        elif pixel_dist_eyes >= self.EYE_DIST_RANGES["min"] and pixel_dist_eyes < self.EYE_DIST_RANGES["max"]:
+            tail_wag_frequency = interp(pixel_dist_eyes,[self.EYE_DIST_RANGES["min"],self.EYE_DIST_RANGES["max"]], [self.TAIL_WAG_RANGES["min"],self.TAIL_WAG_RANGES["max"]])
+        elif pixel_dist_eyes >= self.EYE_DIST_RANGES["max"]:
+            tail_wag_frequency = self.TAIL_WAG_RANGES["max"]
+        else:
+            # Its 0.0
+            tail_wag_frequency = 0.0
+        
 
         tail_wag_msg = Float64()
         tail_wag_msg.data = pixel_dist_eyes
