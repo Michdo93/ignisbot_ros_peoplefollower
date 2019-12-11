@@ -50,6 +50,7 @@ class IgnisPoepleFollower(object):
                                 "middle_lower": 50.0,
                                 "middle_upper": 60.0,
                                 "min":3.0}
+        self.SHOULDER_DIST_PAN_ANGLE = {"lower": -0.9}
         
         self.shoulder_dist_msg = Float64()
         self.shoulder_dist_pub = rospy.Publisher("/shoulder_distance", Float64, queue_size=1)
@@ -218,7 +219,7 @@ class IgnisPoepleFollower(object):
 
         return pan_increment
 
-    def pubish_tail_wag_based_on_eyes(self):
+    def pubish_tail_wag_based_on_eyes(self, publish_eye_dist_topic=False):
         """
         Using the distance of between the two eyes , we make the tail wag proportional
         The bigger the distance the closer the person is to the robot and therefore 
@@ -259,8 +260,9 @@ class IgnisPoepleFollower(object):
                 tail_wag_frequency = 0.0
             
             rospy.logdebug("EyeDist="+str(pixel_dist_eyes))
-            self.eye_dist_msg.data = pixel_dist_eyes
-            self.eye_dist_pub.publish(self.eye_dist_msg)
+            if publish_eye_dist_topic:
+                self.eye_dist_msg.data = pixel_dist_eyes
+                self.eye_dist_pub.publish(self.eye_dist_msg)
 
         else:
             rospy.logwarn("Both eyes were not detected!")
@@ -272,7 +274,7 @@ class IgnisPoepleFollower(object):
         #rospy.logdebug("TailWagFreq="+str(tail_wag_frequency))
         self.tail_wag_obj.tail_hz_update(hz_value=tail_wag_frequency)
     
-    def publish_cmd_vel_based_on_detect(self, x_val, y_val):
+    def publish_cmd_vel_based_on_detect(self, x_val, y_val, shoulder_dist_publish=False):
         """
         Based on the detections we publish the movement Fowards, backwards , turn left or right
         """
@@ -314,6 +316,14 @@ class IgnisPoepleFollower(object):
             if dist_sholders < self.SHOULDER_RANGES["middle_lower"] and dist_sholders > 0.0:
                 # Move forward to the person
                 linear_speed = self.MOVE_SPEED
+                if self.pan_angle < self.SHOULDER_DIST_PAN_ANGLE["lower"]:
+                    # You are detecting person far away, but the camera is pointing really up
+                    # This means that the person is on top, therefore you shouldnt keep moving worwards
+                    rospy.logerr("self.pan_angle==="+str(self.pan_angle))
+                    linear_speed = 0.0
+                else:
+                    rospy.logwarn("self.pan_angle==="+str(self.pan_angle))
+                
             elif dist_sholders >= self.SHOULDER_RANGES["middle_lower"] and dist_sholders < self.SHOULDER_RANGES["middle_upper"]:
                 linear_speed = 0.0
             elif dist_sholders >= self.SHOULDER_RANGES["middle_upper"]:
@@ -324,8 +334,9 @@ class IgnisPoepleFollower(object):
 
             rospy.loginfo("dist_sholders==="+str(dist_sholders)+",lspeed="+str(linear_speed))
             
-            self.shoulder_dist_msg.data = dist_sholders
-            self.shoulder_dist_pub.publish(self.shoulder_dist_msg)
+            if shoulder_dist_publish:
+                self.shoulder_dist_msg.data = dist_sholders
+                self.shoulder_dist_pub.publish(self.shoulder_dist_msg)
             self.move_cmd_vel(linear=linear_speed,angular=0.0)
         
         else:
@@ -381,7 +392,7 @@ class IgnisPoepleFollower(object):
                 
                 # Move Forwards or Backwards, left and right
                 #---------------------------
-                self.publish_cmd_vel_based_on_detect(x_val,y_val)
+                self.publish_cmd_vel_based_on_detect(x_val,y_val, True)
 
 
             else:
