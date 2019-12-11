@@ -254,7 +254,7 @@ class IgnisPoepleTracker(object):
 
     def start_sim_peopletracker(self):
         rospy.loginfo("Starting SIM Loop...")
-        peopletracker_rate = rospy.Rate(1)
+        peopletracker_rate = rospy.Rate(5)
         while not rospy.is_shutdown():
             if self.cv_image is not None:
                 rospy.loginfo("Processing Image...")
