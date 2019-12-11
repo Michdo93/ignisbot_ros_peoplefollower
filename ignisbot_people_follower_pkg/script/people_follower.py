@@ -27,8 +27,8 @@ class IgnisPoepleFollower(object):
 
         # Moving Speed
         self.MOVE_SPEED = 0.7
-        self.MAX_ANGULAR_SPEED = 2.0
-        self.CMD_VEL_FACTOR = 10
+        self.MAX_ANGULAR_SPEED = 1.2
+
 
         self.ANGULAR_DELTA_RANGES = {"max":40.0,
                                         "min":20.0}
@@ -184,9 +184,10 @@ class IgnisPoepleFollower(object):
         This converts the pixeldelta in values acceptable for speeds in real robot.
         """
         # Deltas wont exceed the pos center value
-        value = interp(pixel_delta,[-self.POS_CENTER,self.POS_CENTER], [-self.MOVE_SPEED,self.MOVE_SPEED])
+        value = interp(pixel_delta,[-self.ANGULAR_DELTA_RANGES["max"],self.ANGULAR_DELTA_RANGES["max"]], [-self.MAX_ANGULAR_SPEED,self.MAX_ANGULAR_SPEED])
         # We multiply it to magnify the speed, originals are too low.
-        return value * self.CMD_VEL_FACTOR
+        
+        return value
     
     def convert_pixel_to_angle(self, pixel_delta):
         """
@@ -298,17 +299,8 @@ class IgnisPoepleFollower(object):
         # delta_x > 0 , have to turn right, delta_x = 0 centered, delta_x < 0 turn left
         delta_x =  self.POS_CENTER - x_val
 
-        if abs(delta_x) <=  self.ANGULAR_DELTA_RANGES["min"]:
+        if abs(delta_x) <=  self.ANGULAR_DELTA_RANGES["max"]:
             angular = 0.0
-        elif abs(delta_x) >  self.ANGULAR_DELTA_RANGES["min"] and abs(delta_x) <=  self.ANGULAR_DELTA_RANGES["max"]:
-            if self.pan_angle < self.SHOULDER_DIST_PAN_ANGLE["lower"]:
-                    # You are detecting person far away, but the camera is pointing really up
-                    # This means that the person is on top, therefore you shouldnt turn
-                    
-                angular = 0.0
-            else:
-                angular = self.convert_pixel_to_speed(pixel_delta=delta_x)
-            
         else:
             # Bigger than the max, then turn max throttle            
             if self.pan_angle < self.SHOULDER_DIST_PAN_ANGLE["lower"]:
