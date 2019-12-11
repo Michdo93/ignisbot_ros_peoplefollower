@@ -343,6 +343,7 @@ class IgnisPoepleFollower(object):
             #self.move_cmd_vel(linear=linear_speed,angular=0.0)
         
         else:
+            pass
             #self.move_cmd_vel(linear=0.0,angular=0.0)
 
 
