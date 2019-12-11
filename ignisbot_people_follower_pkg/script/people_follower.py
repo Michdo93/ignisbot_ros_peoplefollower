@@ -50,7 +50,7 @@ class IgnisPoepleFollower(object):
                                 "middle_lower": 50.0,
                                 "middle_upper": 60.0,
                                 "min":3.0}
-        self.SHOULDER_DIST_PAN_ANGLE = {"lower": -0.9}
+        self.SHOULDER_DIST_PAN_ANGLE = {"lower": -1.1}
         
         self.shoulder_dist_msg = Float64()
         self.shoulder_dist_pub = rospy.Publisher("/shoulder_distance", Float64, queue_size=1)
@@ -319,10 +319,10 @@ class IgnisPoepleFollower(object):
                 if self.pan_angle < self.SHOULDER_DIST_PAN_ANGLE["lower"]:
                     # You are detecting person far away, but the camera is pointing really up
                     # This means that the person is on top, therefore you shouldnt keep moving worwards
-                    rospy.logerr("self.pan_angle==="+str(self.pan_angle))
+                    
                     linear_speed = 0.0
                 else:
-                    rospy.logwarn("self.pan_angle==="+str(self.pan_angle))
+                    pass
                 
             elif dist_sholders >= self.SHOULDER_RANGES["middle_lower"] and dist_sholders < self.SHOULDER_RANGES["middle_upper"]:
                 linear_speed = 0.0
