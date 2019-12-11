@@ -392,7 +392,7 @@ class IgnisPoepleTracker(object):
 if __name__ == "__main__":
     rospy.init_node("peopletracker_test_note", log_level=rospy.INFO)
     if len(sys.argv) < 6:
-        print("usage: peopletracker.py do_benchmark device_to_use csi_camera plot_images")
+        print("usage: peopletracker.py do_benchmark device_to_use csi_camera plot_images simulated_camera")
     else:
         do_benchmark = (sys.argv[1] == "true")
         # cpu or cuda

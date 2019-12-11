@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import sys
 import math
 # ROS imports
 import rospy
@@ -19,7 +20,7 @@ from tail_wag_pub import TailPubWag
 
 class IgnisPoepleFollower(object):
 
-    def __init__(self):
+    def __init__(self, max_angular_speed, move_speed):
 
         self.person_found = False
 
@@ -28,8 +29,8 @@ class IgnisPoepleFollower(object):
         self.POS_CENTER = self.MAX_POS / 2
 
         # Moving Speed
-        self.MOVE_SPEED = 0.7
-        self.MAX_ANGULAR_SPEED = 1.2
+        self.MOVE_SPEED = move_speed
+        self.MAX_ANGULAR_SPEED = max_angular_speed
         self.MAX_MOVEMENT_TIME = 3.0
 
         self.ANGULAR_DELTA_RANGES = {"max":30.0,
@@ -307,11 +308,17 @@ class IgnisPoepleFollower(object):
             elif pixel_dist_eyes >= self.EYE_DIST_RANGES["max"]:
                 tail_wag_frequency = self.TAIL_WAG_RANGES["max"]
             else:
-                rospy.logerr("This shouldnt happen in pubish_tail_wag_based_on_eyes ")
-                rospy.logerr("LE-X="+str(self.poses_keypoints.left_eye.x)+",RE-X="+str(self.poses_keypoints.right_eye.x))
-                rospy.logerr("LE-Y="+str(self.poses_keypoints.left_eye.y)+",RE-Y="+str(self.poses_keypoints.right_eye.y))
-                rospy.logerr("x_eyes="+str(x_eyes)+",y_eyes="+str(y_eyes))
-                tail_wag_frequency = 0.0
+
+                rospy.logdebug("LE-X="+str(self.poses_keypoints.left_eye.x)+",RE-X="+str(self.poses_keypoints.right_eye.x))
+                rospy.logdebug("LE-Y="+str(self.poses_keypoints.left_eye.y)+",RE-Y="+str(self.poses_keypoints.right_eye.y))
+                rospy.logdebug("x_eyes="+str(x_eyes)+",y_eyes="+str(y_eyes))
+                # We have to check if its zero because they are the same point or because they wre not detected:
+                if self.poses_keypoints.left_eye.x > 0.0 and self.poses_keypoints.right_eye.x > 0.0:
+                    if self.poses_keypoints.left_eye.y > 0.0 and self.poses_keypoints.right_eye.y > 0.0:
+                        tail_wag_frequency = self.TAIL_WAG_RANGES["max"] / 2.0
+                else:
+                    rospy.logerr("This shouldnt happen in pubish_tail_wag_based_on_eyes ")
+                    tail_wag_frequency = 0.0
 
             rospy.logdebug("EyeDist="+str(pixel_dist_eyes))
             if publish_eye_dist_topic:
@@ -373,8 +380,15 @@ class IgnisPoepleFollower(object):
             elif dist_sholders >= self.SHOULDER_RANGES["middle_upper"]:
                 linear_speed = -1 * self.MOVE_SPEED
             else:
-                rospy.logerr("This shouldnt happen in publish_cmd_vel_based_on_detect ")
-                linear_speed = 0.0
+                # We have to check if its zero because they are the same point or because they wre not detected:
+                if self.poses_keypoints.left_shoulder.x > 0.0 and self.poses_keypoints.right_shoulder.x > 0.0:
+                    if self.poses_keypoints.left_shoulder.y > 0.0 and self.poses_keypoints.right_shoulder.y > 0.0:
+                        # This meand that the two shoulder points are the same, so its really far away
+                        linear_speed = self.MOVE_SPEED
+                else:
+                    rospy.logerr("This shouldnt happen in publish_cmd_vel_based_on_detect ")
+                    linear_speed = 0.0
+
 
             rospy.logdebug("dist_sholders==="+str(dist_sholders)+",lspeed="+str(linear_speed))
 
@@ -460,5 +474,11 @@ class IgnisPoepleFollower(object):
 
 if __name__ == "__main__":
     rospy.init_node("peoplet_follower_test_node", log_level=rospy.INFO)
-    pf_object = IgnisPoepleFollower()
-    pf_object.start_follow_person_loop()
+    if len(sys.argv) < 3:
+        print("usage: people_follower.py max_angular_speed move_speed")
+    else:
+        max_angular_speed = float(sys.argv[1])
+        move_speed = float(sys.argv[2])
+
+        pf_object = IgnisPoepleFollower(max_angular_speed, move_speed)
+        pf_object.start_follow_person_loop()
