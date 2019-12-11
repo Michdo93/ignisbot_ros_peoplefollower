@@ -166,6 +166,8 @@ class IgnisPoepleFollower(object):
         rospy.logwarn("Starting PersonSearch...")
         self.move_cmd_vel(linear=0.0,angular=0.0)
         self.tail_wag_obj.tail_hz_update(hz_value=0.0)
+        self.pan_angle = self.CAMERA_PITCH_SIM_RANGES["min"] / 2.0
+        self.move_camera_pan(self.pan_angle)
 
         while not self.person_found and not rospy.is_shutdown():
             self.common_rate.sleep()
@@ -179,7 +181,8 @@ class IgnisPoepleFollower(object):
         """
         # Deltas wont exceed the pos center value
         value = interp(pixel_delta,[-self.POS_CENTER,self.POS_CENTER], [-self.MOVE_SPEED,self.MOVE_SPEED])
-        return value
+        # We multiply it to magnify the speed, originals are too low.
+        return value * self.CMD_VEL_FACTOR
     
     def convert_pixel_to_angle(self, pixel_delta):
         """
@@ -247,7 +250,13 @@ class IgnisPoepleFollower(object):
 
             # Generate tail wag frequency based on eye distance
             if pixel_dist_eyes < self.EYE_DIST_RANGES["min"] and pixel_dist_eyes > 0.0:
-                tail_wag_frequency = self.TAIL_WAG_RANGES["min"]
+                if self.pan_angle < self.SHOULDER_DIST_PAN_ANGLE["lower"]:
+                    # You are detecting person far away, but the camera is pointing really up
+                    # This means that the person is on top, therefore you should wag tail faster                    
+                    tail_wag_frequency = self.TAIL_WAG_RANGES["max"] / 2.0
+                else:
+                    tail_wag_frequency = self.TAIL_WAG_RANGES["min"]
+                
             elif pixel_dist_eyes >= self.EYE_DIST_RANGES["min"] and pixel_dist_eyes < self.EYE_DIST_RANGES["max"]:
                 tail_wag_frequency = interp(pixel_dist_eyes,[self.EYE_DIST_RANGES["min"],self.EYE_DIST_RANGES["max"]], [self.TAIL_WAG_RANGES["min"],self.TAIL_WAG_RANGES["max"]])
             elif pixel_dist_eyes >= self.EYE_DIST_RANGES["max"]:
@@ -283,17 +292,11 @@ class IgnisPoepleFollower(object):
         # TURNING LEFT OR RIGHT
         # ---------------------
         # delta_x > 0 , have to turn right, delta_x = 0 centered, delta_x < 0 turn left
-        #delta_x =  self.POS_CENTER - x_val
+        delta_x =  self.POS_CENTER - x_val
 
-        #angular_speed = self.convert_pixel_to_speed(pixel_delta=delta_x)
-        #rospy.loginfo("Person Follow, A-Speed Delta Int="+str(angular_speed))
-
-        # We multiply it to magnify the speed, originals are too low.
-        #cmd_vel_obj.angular.z = angular_speed * self.CMD_VEL_FACTOR
-        # TODO: Pending put to zero if its too low, to allow linear to affect also
-        #self.cmd_vel_pub.publish(cmd_vel_obj)
-        #final_l_speed = angular_speed * self.CMD_VEL_FACTOR
-        #self.move_cmd_vel(linear=0.0,angular=0.0)
+        angular = self.convert_pixel_to_speed(pixel_delta=delta_x)
+        rospy.logwarn("delta_x="+str(delta_x)+", angular==>"+str(angular))
+        #self.move_cmd_vel(linear=0.0,angular=angular)
 
         # Looking UP or DOWN
         # ---------------------
@@ -337,10 +340,10 @@ class IgnisPoepleFollower(object):
             if shoulder_dist_publish:
                 self.shoulder_dist_msg.data = dist_sholders
                 self.shoulder_dist_pub.publish(self.shoulder_dist_msg)
-            self.move_cmd_vel(linear=linear_speed,angular=0.0)
+            #self.move_cmd_vel(linear=linear_speed,angular=0.0)
         
         else:
-            self.move_cmd_vel(linear=0.0,angular=0.0)
+            #self.move_cmd_vel(linear=0.0,angular=0.0)
 
 
     def distance_between_two_parts(self, part1, part2):
