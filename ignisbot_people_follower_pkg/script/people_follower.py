@@ -30,7 +30,7 @@ class IgnisPoepleFollower(object):
         self.MAX_ANGULAR_SPEED = 1.2
 
 
-        self.ANGULAR_DELTA_RANGES = {"max":40.0,
+        self.ANGULAR_DELTA_RANGES = {"max":30.0,
                                         "min":20.0}
 
         self.not_found_counter = 0
