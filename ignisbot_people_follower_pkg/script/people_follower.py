@@ -259,7 +259,7 @@ class IgnisPoepleFollower(object):
                 tail_wag_frequency = 0.0
             
             rospy.logdebug("EyeDist="+str(pixel_dist_eyes))
-            self.eye_dist_msg.data = eye_dist_pub
+            self.eye_dist_msg.data = pixel_dist_eyes
             self.eye_dist_pub.publish(self.eye_dist_msg)
 
         else:
