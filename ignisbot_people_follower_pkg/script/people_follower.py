@@ -30,7 +30,7 @@ class IgnisPoepleFollower(object):
         self.MAX_ANGULAR_SPEED = 2.0
         self.CMD_VEL_FACTOR = 10
 
-        self.ANGULAR_DELTA_RANGES = {"max":30.0,
+        self.ANGULAR_DELTA_RANGES = {"max":40.0,
                                         "min":20.0}
 
         self.not_found_counter = 0
@@ -317,7 +317,8 @@ class IgnisPoepleFollower(object):
                     
                 angular = 0.0
             else:
-                angular = self.MAX_ANGULAR_SPEED
+                sign = lambda a: (a>0) - (a<0)
+                angular = sign(delta_x) * self.MAX_ANGULAR_SPEED
 
         
         rospy.logwarn("delta_x="+str(delta_x)+", angular==>"+str(angular))
