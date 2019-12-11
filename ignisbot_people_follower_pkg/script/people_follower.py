@@ -82,10 +82,9 @@ class IgnisPoepleFollower(object):
         # We set Robot to start searching
         self.move_camera_pan(-0.1)
 
-        # Camera PID setup
-        #self.pid_object = PID(init_setPoint_value=0.0, init_state=0.0)        
-        #pitch_angle_pid = self.pid_object.get_control_effort()
-        #rospy.logdebug("INIT pitch_angle_pid===>"+str(pitch_angle_pid))
+        rospy.loginfo("IgnisPoepleFollower READY")
+
+
 
     def _check_global_detection_ready(self):
         self.global_detection = None
@@ -460,6 +459,6 @@ class IgnisPoepleFollower(object):
 
 
 if __name__ == "__main__":
-    rospy.init_node("peoplet_follower_test_node", log_level=rospy.ERROR)
+    rospy.init_node("peoplet_follower_test_node", log_level=rospy.INFO)
     pf_object = IgnisPoepleFollower()
     pf_object.start_follow_person_loop()
