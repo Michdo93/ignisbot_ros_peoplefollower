@@ -343,15 +343,9 @@ class IgnisPoepleFollower(object):
         if abs(delta_x) <=  self.ANGULAR_DELTA_RANGES["max"]:
             angular = 0.0
         else:
-            # Bigger than the max, then turn max throttle            
-            if self.pan_angle < self.SHOULDER_DIST_PAN_ANGLE["lower"]:
-                    # You are detecting person far away, but the camera is pointing really up
-                    # This means that the person is on top, therefore you shouldnt turn
-                    
-                angular = 0.0
-            else:
-                sign = lambda a: (a>0) - (a<0)
-                angular = sign(delta_x) * self.MAX_ANGULAR_SPEED
+            # Bigger than the max, then turn max throttle
+            sign = lambda a: (a>0) - (a<0)
+            angular = sign(delta_x) * self.MAX_ANGULAR_SPEED
 
         
         rospy.logwarn("delta_x="+str(delta_x)+", angular==>"+str(angular))
