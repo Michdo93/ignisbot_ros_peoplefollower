@@ -85,7 +85,7 @@ class IgnisPoepleFollower(object):
         # Camera PID setup
         #self.pid_object = PID(init_setPoint_value=0.0, init_state=0.0)        
         #pitch_angle_pid = self.pid_object.get_control_effort()
-        #rospy.logwarn("INIT pitch_angle_pid===>"+str(pitch_angle_pid))
+        #rospy.logdebug("INIT pitch_angle_pid===>"+str(pitch_angle_pid))
 
     def _check_global_detection_ready(self):
         self.global_detection = None
@@ -140,13 +140,13 @@ class IgnisPoepleFollower(object):
         if self.found_counter >= self.delta_counter:
             self.not_found_counter = 0
             self.person_found = True
-            rospy.logwarn("Person FOUND!")
+            rospy.logdebug("Person FOUND!")
         elif self.not_found_counter >= self.delta_counter:
             self.found_counter = 0
             self.person_found = False
-            rospy.logwarn("PersonLost")
+            rospy.logdebug("PersonLost")
         else:
-            rospy.logwarn("No Person change")
+            rospy.logdebug("No Person change")
        
 
     def global_persondetection_callback(self, msg):
@@ -207,7 +207,7 @@ class IgnisPoepleFollower(object):
             self.move_cmd_vel(linear=0.0,angular=0.0)
 
     def person_search(self):
-        rospy.logwarn("Starting PersonSearch...")
+        rospy.logdebug("Starting PersonSearch...")
         self.reset_movements()
 
         while not self.person_found and not rospy.is_shutdown():
@@ -217,7 +217,7 @@ class IgnisPoepleFollower(object):
             else:
                 break
         
-        rospy.logwarn("PersonSearch finished. PersonFound")
+        rospy.logdebug("PersonSearch finished. PersonFound")
 
 
     def convert_pixel_to_speed(self, pixel_delta):
@@ -320,7 +320,7 @@ class IgnisPoepleFollower(object):
                 self.eye_dist_pub.publish(self.eye_dist_msg)
 
         else:
-            rospy.logwarn("Both eyes were not detected!")
+            rospy.logdebug("Both eyes were not detected!")
             tail_wag_frequency = 0.0       
 
         
@@ -348,7 +348,7 @@ class IgnisPoepleFollower(object):
             angular = sign(delta_x) * self.MAX_ANGULAR_SPEED
 
         
-        rospy.logwarn("delta_x="+str(delta_x)+", angular==>"+str(angular))
+        rospy.logdebug("delta_x="+str(delta_x)+", angular==>"+str(angular))
         #self.move_cmd_vel(linear=0.0,angular=angular)        
 
         # MOVE FORWARDS OR BACKWARDS
@@ -377,7 +377,7 @@ class IgnisPoepleFollower(object):
                 rospy.logerr("This shouldnt happen in publish_cmd_vel_based_on_detect ")
                 linear_speed = 0.0
 
-            rospy.loginfo("dist_sholders==="+str(dist_sholders)+",lspeed="+str(linear_speed))
+            rospy.logdebug("dist_sholders==="+str(dist_sholders)+",lspeed="+str(linear_speed))
             
             if shoulder_dist_publish:
                 self.shoulder_dist_msg.data = dist_sholders
@@ -434,7 +434,7 @@ class IgnisPoepleFollower(object):
                     self.pubish_tail_wag_based_on_eyes()
 
                 else:
-                    rospy.logwarn("Nose NOT FOUND")
+                    rospy.logdebug("Nose NOT FOUND")
 
                 
                 # Move Forwards or Backwards, left and right
@@ -443,7 +443,7 @@ class IgnisPoepleFollower(object):
 
 
             else:
-                rospy.logwarn("You need a person to follow, find it!")
+                rospy.logdebug("You need a person to follow, find it!")
                 self.move_cmd_vel(linear=0.0,angular=0.0)
                 self.tail_wag_obj.tail_hz_update(hz_value=0.0)
             
@@ -460,6 +460,6 @@ class IgnisPoepleFollower(object):
 
 
 if __name__ == "__main__":
-    rospy.init_node("peoplet_follower_test_node", log_level=rospy.DEBUG)
+    rospy.init_node("peoplet_follower_test_node", log_level=rospy.ERROR)
     pf_object = IgnisPoepleFollower()
     pf_object.start_follow_person_loop()
