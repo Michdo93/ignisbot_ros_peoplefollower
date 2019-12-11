@@ -46,8 +46,9 @@ class IgnisPoepleFollower(object):
                                 "min":0.5}
 
         # Shoulder dist
-        self.SHOULDER_RANGES = {"max":30.0,
-                                "middle": 15.0,
+        self.SHOULDER_RANGES = {"max":60.0,
+                                "middle_lower": 30.0,
+                                "middle_upper": 40.0,
                                 "min":3.0}
 
 
@@ -295,12 +296,12 @@ class IgnisPoepleFollower(object):
         if both_parts_detected:
 
             # Generate tail wag frequency based on eye distance
-            if dist_sholders < self.SHOULDER_RANGES["max"] and pixel_dist_eyes > 0.0:
+            if dist_sholders < self.SHOULDER_RANGES["middle_lower"] and dist_sholders > 0.0:
                 # Move forward to the person
                 linear_speed = self.MOVE_SPEED
-            elif dist_sholders >= self.SHOULDER_RANGES["middle"] and dist_sholders < self.SHOULDER_RANGES["max"]:
+            elif dist_sholders >= self.SHOULDER_RANGES["middle_lower"] and dist_sholders < self.SHOULDER_RANGES["middle_upper"]:
                 linear_speed = 0.0
-            elif dist_sholders >= self.SHOULDER_RANGES["max"]:
+            elif dist_sholders >= self.SHOULDER_RANGES["middle_upper"]:
                 linear_speed = -1 * self.MOVE_SPEED
             else:
                 rospy.logerr("This should happen in publish_cmd_vel_based_on_detect ")
