@@ -230,6 +230,7 @@ class IgnisPoepleFollower(object):
 
             x_eyes = self.poses_keypoints.left_eye.x - self.poses_keypoints.right_eye.x
             y_eyes = self.poses_keypoints.left_eye.y - self.poses_keypoints.right_eye.y
+            
 
             x_eyes_2 = math.pow(x_eyes,2)
             y_eyes_2 = math.pow(y_eyes,2)
@@ -245,7 +246,11 @@ class IgnisPoepleFollower(object):
             elif pixel_dist_eyes >= self.EYE_DIST_RANGES["max"]:
                 tail_wag_frequency = self.TAIL_WAG_RANGES["max"]
             else:
-                rospy.logerr("This should happen in pubish_tail_wag_based_on_eyes ")
+                rospy.logerr("This shouldnt happen in pubish_tail_wag_based_on_eyes ")
+                rospy.logdebug("LE-X="+str(self.poses_keypoints.left_eye.x)+",RE-X="+str(self.poses_keypoints.right_eye.x))
+                rospy.logdebug("LE-Y="+str(self.poses_keypoints.left_eye.y)+",RE-Y="+str(self.poses_keypoints.right_eye.y))
+                rospy.logdebug("x_eyes="+str(x_eyes)+",y_eyes="+str(y_eyes))
+                assert False, "This shouldnt happen in pubish_tail_wag_based_on_eyes"
             
             rospy.logdebug("EyeDist="+str(pixel_dist_eyes))
 
@@ -304,7 +309,7 @@ class IgnisPoepleFollower(object):
             elif dist_sholders >= self.SHOULDER_RANGES["middle_upper"]:
                 linear_speed = -1 * self.MOVE_SPEED
             else:
-                rospy.logerr("This should happen in publish_cmd_vel_based_on_detect ")
+                rospy.logerr("This shouldnt happen in publish_cmd_vel_based_on_detect ")
                 linear_speed = 0.0
 
             rospy.loginfo("dist_sholders==="+str(dist_sholders)+",lspeed="+str(linear_speed))
