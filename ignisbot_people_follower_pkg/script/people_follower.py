@@ -182,7 +182,7 @@ class IgnisPoepleFollower(object):
         now_seconds = rospy.get_time()
         delta = now_seconds - init_seconds
         wait_rate = rospy.Rate(10)
-        while delta < time_seconds and not rospy.is_shutdown():
+        while delta < time_seconds and not rospy.is_shutdown() and not self.person_found:
             wait_rate.sleep()
             now_seconds = rospy.get_time()
             delta = now_seconds - init_seconds
@@ -194,15 +194,17 @@ class IgnisPoepleFollower(object):
         turn_random_time = random.random() * self.MAX_MOVEMENT_TIME
         forwards_random_time = random.random() * self.MAX_MOVEMENT_TIME
 
-        # Turn
-        self.move_cmd_vel(linear=0.0,angular=self.MAX_ANGULAR_SPEED)
-        self.wait_for_time(time_seconds=turn_random_time)
-        self.move_cmd_vel(linear=0.0,angular=0.0)
+        if not self.person_found:
+            # Turn
+            self.move_cmd_vel(linear=0.0,angular=self.MAX_ANGULAR_SPEED)
+            self.wait_for_time(time_seconds=turn_random_time)
+            self.move_cmd_vel(linear=0.0,angular=0.0)
 
-        # Move Forwards
-        self.move_cmd_vel(linear=self.MOVE_SPEED,angular=0.0)
-        self.wait_for_time(time_seconds=forwards_random_time)
-        self.move_cmd_vel(linear=0.0,angular=0.0)
+        if not self.person_found:
+            # Move Forwards
+            self.move_cmd_vel(linear=self.MOVE_SPEED,angular=0.0)
+            self.wait_for_time(time_seconds=forwards_random_time)
+            self.move_cmd_vel(linear=0.0,angular=0.0)
 
     def person_search(self):
         rospy.logwarn("Starting PersonSearch...")
@@ -210,7 +212,10 @@ class IgnisPoepleFollower(object):
 
         while not self.person_found and not rospy.is_shutdown():
             self.move_randomly()
-            self.common_rate.sleep()
+            if not self.person_found:
+                self.common_rate.sleep()
+            else:
+                break
         
         rospy.logwarn("PersonSearch finished. PersonFound")
 
