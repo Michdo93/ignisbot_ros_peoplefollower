@@ -47,9 +47,15 @@ class IgnisPoepleFollower(object):
 
         # Shoulder dist
         self.SHOULDER_RANGES = {"max":60.0,
-                                "middle_lower": 30.0,
-                                "middle_upper": 40.0,
+                                "middle_lower": 50.0,
+                                "middle_upper": 60.0,
                                 "min":3.0}
+        
+        self.shoulder_dist_msg = Float64()
+        self.shoulder_dist_pub = rospy.Publisher("/shoulder_distance", Float64, queue_size=1)
+
+        self.eye_dist_msg = Float64()
+        self.eye_dist_pub = rospy.Publisher("/eye_distance", Float64, queue_size=1)
 
 
         self.common_rate = rospy.Rate(10)
@@ -253,12 +259,16 @@ class IgnisPoepleFollower(object):
                 tail_wag_frequency = 0.0
             
             rospy.logdebug("EyeDist="+str(pixel_dist_eyes))
+            self.eye_dist_msg.data = eye_dist_pub
+            self.eye_dist_pub.publish(self.eye_dist_msg)
 
         else:
             rospy.logwarn("Both eyes were not detected!")
             tail_wag_frequency = 0.0       
 
         
+        
+
         #rospy.logdebug("TailWagFreq="+str(tail_wag_frequency))
         self.tail_wag_obj.tail_hz_update(hz_value=tail_wag_frequency)
     
@@ -313,7 +323,13 @@ class IgnisPoepleFollower(object):
                 linear_speed = 0.0
 
             rospy.loginfo("dist_sholders==="+str(dist_sholders)+",lspeed="+str(linear_speed))
-            self.move_cmd_vel(linear=linear_speed,angular=0.0)        
+            
+            self.shoulder_dist_msg.data = dist_sholders
+            self.shoulder_dist_pub.publish(self.shoulder_dist_msg)
+            self.move_cmd_vel(linear=linear_speed,angular=0.0)
+        
+        else:
+            self.move_cmd_vel(linear=0.0,angular=0.0)
 
 
     def distance_between_two_parts(self, part1, part2):
