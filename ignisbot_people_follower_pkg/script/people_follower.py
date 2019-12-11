@@ -10,6 +10,8 @@ from openpose_ros_msgs.msg import PersonDetection, BodypartDetection
 
 from numpy import interp
 
+import random
+
 # PID control
 # TODO: Make the PID faster
 #from pid_control import PID
@@ -28,7 +30,7 @@ class IgnisPoepleFollower(object):
         # Moving Speed
         self.MOVE_SPEED = 0.7
         self.MAX_ANGULAR_SPEED = 1.2
-
+        self.MAX_MOVEMENT_TIME = 3.0
 
         self.ANGULAR_DELTA_RANGES = {"max":30.0,
                                         "min":20.0}
@@ -164,16 +166,51 @@ class IgnisPoepleFollower(object):
         """
         self.poses_keypoints = msg        
         self.check_nose_found(self.poses_keypoints)
-        
-
-    def person_search(self):
-        rospy.logwarn("Starting PersonSearch...")
+    
+    def reset_movements(self):
+        """
+        We stop everything and set camera to a neutral position
+        """
         self.move_cmd_vel(linear=0.0,angular=0.0)
         self.tail_wag_obj.tail_hz_update(hz_value=0.0)
         self.pan_angle = self.CAMERA_PITCH_SIM_RANGES["min"] / 2.0
         self.move_camera_pan(self.pan_angle)
+    
+    def wait_for_time(self, time_seconds):
+
+        init_seconds = rospy.get_time()
+        now_seconds = rospy.get_time()
+        delta = now_seconds - init_seconds
+        wait_rate = rospy.Rate(10)
+        while delta < time_seconds and not rospy.is_shutdown():
+            wait_rate.sleep()
+            now_seconds = rospy.get_time()
+            delta = now_seconds - init_seconds
+
+    def move_randomly(self):
+        """
+        Turns and moves forwards a random ammount of time
+        """
+        random_number = 
+        turn_random_time = random.random() * self.MAX_MOVEMENT_TIME
+        forwards_random_time = random.random() * self.MAX_MOVEMENT_TIME
+
+        # Turn
+        self.move_cmd_vel(linear=0.0,angular=self.MAX_ANGULAR_SPEED)
+        self.wait_for_time(time_seconds=turn_random_time)
+        self.move_cmd_vel(linear=0.0,angular=0.0)
+
+        # Move Forwards
+        self.move_cmd_vel(linear=self.MOVE_SPEED,angular=0.0)
+        self.wait_for_time(time_seconds=forwards_random_time)
+        self.move_cmd_vel(linear=0.0,angular=0.0)
+
+    def person_search(self):
+        rospy.logwarn("Starting PersonSearch...")
+        self.reset_movements()
 
         while not self.person_found and not rospy.is_shutdown():
+            self.move_randomly()
             self.common_rate.sleep()
         
         rospy.logwarn("PersonSearch finished. PersonFound")
