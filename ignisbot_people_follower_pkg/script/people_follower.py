@@ -352,8 +352,6 @@ class IgnisPoepleFollower(object):
         else:
             linear_speed = 0.0
         
-        # TODO: Debbugging
-        linear_speed = 0.0
         self.move_cmd_vel(linear=linear_speed,angular=angular)
 
 
