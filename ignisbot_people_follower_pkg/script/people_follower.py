@@ -191,7 +191,6 @@ class IgnisPoepleFollower(object):
         """
         Turns and moves forwards a random ammount of time
         """
-        random_number = 
         turn_random_time = random.random() * self.MAX_MOVEMENT_TIME
         forwards_random_time = random.random() * self.MAX_MOVEMENT_TIME
 
