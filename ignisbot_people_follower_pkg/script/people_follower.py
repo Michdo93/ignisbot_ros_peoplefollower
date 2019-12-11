@@ -27,7 +27,11 @@ class IgnisPoepleFollower(object):
 
         # Moving Speed
         self.MOVE_SPEED = 0.7
+        self.MAX_ANGULAR_SPEED = 2.0
         self.CMD_VEL_FACTOR = 10
+
+        self.ANGULAR_DELTA_RANGES = {"max":30.0,
+                                        "min":20.0}
 
         self.not_found_counter = 0
         self.found_counter = 0
@@ -294,20 +298,30 @@ class IgnisPoepleFollower(object):
         # delta_x > 0 , have to turn right, delta_x = 0 centered, delta_x < 0 turn left
         delta_x =  self.POS_CENTER - x_val
 
-        angular = self.convert_pixel_to_speed(pixel_delta=delta_x)
+        if abs(delta_x) <=  self.ANGULAR_DELTA_RANGES["min"]:
+            angular = 0.0
+        elif abs(delta_x) >  self.ANGULAR_DELTA_RANGES["min"] and abs(delta_x) <=  self.ANGULAR_DELTA_RANGES["max"]:
+            if self.pan_angle < self.SHOULDER_DIST_PAN_ANGLE["lower"]:
+                    # You are detecting person far away, but the camera is pointing really up
+                    # This means that the person is on top, therefore you shouldnt turn
+                    
+                angular = 0.0
+            else:
+                angular = self.convert_pixel_to_speed(pixel_delta=delta_x)
+            
+        else:
+            # Bigger than the max, then turn max throttle            
+            if self.pan_angle < self.SHOULDER_DIST_PAN_ANGLE["lower"]:
+                    # You are detecting person far away, but the camera is pointing really up
+                    # This means that the person is on top, therefore you shouldnt turn
+                    
+                angular = 0.0
+            else:
+                angular = self.MAX_ANGULAR_SPEED
+
+        
         rospy.logwarn("delta_x="+str(delta_x)+", angular==>"+str(angular))
-        #self.move_cmd_vel(linear=0.0,angular=angular)
-
-        # Looking UP or DOWN
-        # ---------------------
-        #delta_y =  y_val - self.POS_CENTER
-
-        #linear_speed = self.convert_pixel_to_speed(pixel_delta=delta_y)
-        #rospy.loginfo("Person Follow, L-Speed Delta Int="+str(linear_speed))
-
-        # We multiply it to magnify the speed, originals are too low.
-        #final_l_speed = linear_speed * self.CMD_VEL_FACTOR
-        #self.move_cmd_vel(linear=final_l_speed,angular=0.0)
+        #self.move_cmd_vel(linear=0.0,angular=angular)        
 
         # MOVE FORWARDS OR BACKWARDS
         # We get the shoulders distance
@@ -340,11 +354,14 @@ class IgnisPoepleFollower(object):
             if shoulder_dist_publish:
                 self.shoulder_dist_msg.data = dist_sholders
                 self.shoulder_dist_pub.publish(self.shoulder_dist_msg)
-            #self.move_cmd_vel(linear=linear_speed,angular=0.0)
+
         
         else:
-            pass
-            #self.move_cmd_vel(linear=0.0,angular=0.0)
+            linear_speed = 0.0
+        
+        # TODO: Debbugging
+        linear_speed = 0.0
+        self.move_cmd_vel(linear=linear_speed,angular=angular)
 
 
     def distance_between_two_parts(self, part1, part2):
