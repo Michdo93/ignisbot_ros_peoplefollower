@@ -6,7 +6,7 @@ import sys
 import rospy
 import rospkg
 
-
+from sensor_msgs.msg import Image
 # trt_pose related imports
 import json
 import trt_pose.coco
@@ -14,15 +14,13 @@ import trt_pose.models
 import torch
 
 import time
+sys.path.remove('/opt/ros/kinetic/lib/python2.7/dist-packages')
 import cv2
 import torchvision.transforms as transforms
 import PIL.Image
 from trt_pose.draw_objects import DrawObjects
 from trt_pose.parse_objects import ParseObjects
 #from jetcam.utils import bgr8_to_jpeg
-
-# Image show
-import cv2
 
 import numpy
 numpy.set_printoptions(threshold=sys.maxsize)
@@ -173,7 +171,7 @@ class IgnisPoepleTracker(object):
         else:
             rospy.logerr("Simulated Camera")
             from cv_bridge import CvBridge, CvBridgeError
-            from sensor_msgs.msg import Image
+
 
             self.cv_image = None
 
