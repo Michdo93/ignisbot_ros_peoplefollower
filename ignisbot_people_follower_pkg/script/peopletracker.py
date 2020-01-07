@@ -14,7 +14,7 @@ import trt_pose.models
 import torch
 
 import time
-sys.path.remove('/opt/ros/kinetic/lib/python2.7/dist-packages')
+#sys.path.remove('/opt/ros/kinetic/lib/python2.7/dist-packages')
 import cv2
 import torchvision.transforms as transforms
 import PIL.Image
