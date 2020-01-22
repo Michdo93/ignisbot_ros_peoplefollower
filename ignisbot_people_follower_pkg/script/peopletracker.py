@@ -260,7 +260,10 @@ class IgnisPoepleTracker(object):
                 self.process_image(self.cv_image)
                 after_seconds = rospy.get_time()
                 delta = after_seconds - before_seconds
-                rospy.loginfo("CPU Processing Done, Seconds Time="+str(delta))
+                if self._device_to_use == "cuda":
+                    rospy.loginfo("GPU Processing Done, Seconds Time="+str(delta))
+                else:
+                    rospy.loginfo("CPU Processing Done, Seconds Time="+str(delta))
             peopletracker_rate.sleep()
 
         rospy.loginfo("Terminating Loop...")
